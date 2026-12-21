@@ -158,6 +158,37 @@ table.dt mark{background:#fde68a}
 .lnk{color:var(--accent);text-decoration:underline;cursor:pointer}
 .reflinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .reflinks button{border:1px solid #cfe0da;background:#f3f8f6;color:var(--accent);border-radius:7px;padding:5px 10px;font-size:13px}
+.qbox{display:flex;gap:8px;margin:6px 0 14px}
+.qbox input{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15.5px;outline:none}
+.qbox input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,93,80,.15)}
+.ans{border:1px solid #cfe0da;background:#f6fbf9;border-radius:12px;padding:14px 16px}
+.ans .atext p{margin:6px 0;font-size:14.5px;line-height:1.55}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.asrc{font-size:13px;margin-top:8px}
+.hit{border-bottom:1px solid var(--line);padding:10px 2px}
+.hsn{font-size:13.5px;color:#344054;margin-top:4px;line-height:1.5}
+.faq{display:flex;flex-direction:column;gap:6px}
+.faq button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-size:14px;color:var(--ink)}
+.faq button:hover{border-color:var(--accent);background:#f6fbf9}
+.chap h3{font-size:16px;margin:26px 0 8px;padding-top:6px;border-top:2px solid #e3ebe8;color:var(--accent)}
+.chap p{font-size:14px;line-height:1.6;margin:5px 0}
+.chap p.pt{margin-top:12px}
+.chap p.flashp{animation:fl 2.6s ease-out}
+.wstep{display:grid;grid-template-columns:34px 1fr;gap:12px;margin:14px 0;opacity:.75}
+.wstep.on{opacity:1}
+.wn{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.wt{font-weight:650;margin:4px 0 8px}
+.wopts{display:flex;flex-wrap:wrap;gap:8px}
+.wopts button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;text-align:left;font-size:14px;color:var(--ink);display:flex;flex-direction:column;gap:2px;max-width:280px}
+.wopts button span{font-size:12px;color:var(--muted)}
+.wopts button span.badge{color:#fff;font-size:13px}
+.wopts.sm button{font-size:13px;padding:8px 11px}
+.wopts.list{flex-direction:column}
+.wopts.list button{max-width:none;flex-direction:row;align-items:center;gap:8px}
+.wopts.list button .badge{margin-left:auto}
+.wopts button:hover{border-color:var(--accent)}
+.wopts button.sel{border-color:var(--accent);background:#e8f1ee;box-shadow:0 0 0 2px rgba(47,93,80,.2)}
+@keyframes fl{0%,40%{background:#fde68a}100%{}}
 @media (max-width:1280px){
   main{grid-template-columns:280px 1fr;height:auto}
   .col.sheetcol{grid-column:1/-1}
@@ -199,7 +230,11 @@ table.dt mark{background:#fde68a}
 <div class="warn">⚠ Məlumat xarakterlidir. Hərbi xidmətə yararlılıq haqqında qərarı yalnız hərbi-həkim komissiyası müayinə nəticələri əsasında çıxarır.</div>
 <div class="shell">
 <aside id="side">
-  <div class="grp">Əsas</div>
+  <div class="grp">Sual-cavab</div>
+  <button data-v="q">💬 Sual verin</button>
+  <button data-v="w">🧭 Addım-addım seçim</button>
+  <div class="grp">Əsasnamə</div>
+  <button data-v="ch">📖 I–VIII fəsillər</button>
   <button data-v="x" class="on">🩺 Xəstəliklər cədvəli</button>
   <div class="grp">Cədvəllər</div>
   <button data-v="1">1 · Tənəffüs çatışmazlığı</button>
@@ -245,6 +280,7 @@ table.dt mark{background:#fde68a}
 <script>
 const DATA = /*DATA*/;
 const EXTRA = /*EXTRA*/;
+const CH = /*CH*/;
 const G = ["I qrafa","II qrafa","III qrafa"];
 const CAT = {
   "A":{t:"Hərbi xidmətə yararlıdır",c:"var(--A)",r:0},
@@ -495,6 +531,204 @@ document.getElementById("sheet").addEventListener("click",e=>{
   if(e.target.id==="clear"){S.sheet=[];renderDetail();renderSheet();save();}
 });
 /* ---- appendix tables view ---- */
+/* ---- Əsasnamə chapters, Q&A search, wizard ---- */
+const ROMAN=["I","II","III","IV","V","VI","VII","VIII"];
+function ptParas(pt){const r=[];CH.forEach(c=>c.p.forEach(p=>{if(p[0]===pt)r.push(p[1]);}));return r;}
+function ptChapter(pt){const c=CH.find(c=>c.p.some(p=>p[0]===pt));return c?c.r:"";}
+
+/* chapter view */
+function showChapters(goPt,hl){
+  const dv=document.getElementById("docview");dv.hidden=false;
+  dv.innerHTML=`<div class="dsec">Hərbi-həkim ekspertizası haqqında Əsasnamə</div><h2>I–VIII fəsillər</h2>
+   <div class="tool"><input id="tq" type="search" placeholder="Mətndə axtar (məs. möhlət, məzuniyyət)…"><span id="tcount" style="font-size:12.5px;color:var(--muted)"></span>
+   ${CH.map(c=>`<a href="#" data-ch="${c.r}">${c.r}</a>`).join("")}</div>
+   <div id="tbody" class="chap">${CH.map(c=>`<h3 id="ch-${c.r}">${c.r}. ${esc(c.t)}</h3>`+
+     c.p.map((p,i)=>{const first=p[0]&&p[1].startsWith(p[0]+".");return `<p${first?` id="pt-${p[0]}" class="pt"`:""}>${first?`<b>${esc(p[0])}.</b>`+esc(p[1].slice(p[0].length+1)):esc(p[1])}</p>`;}).join("")).join("")}</div>`;
+  dv.querySelector("#tq").addEventListener("input",e=>tableSearch(e.target.value));
+  dv.querySelectorAll("[data-ch]").forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();document.getElementById("ch-"+a.dataset.ch).scrollIntoView({block:"start"});}));
+  if(goPt){
+    const el=document.getElementById("pt-"+goPt);
+    if(el){
+      let n=el;const group=[];
+      do{group.push(n);n=n.nextElementSibling;}while(n&&n.tagName==="P"&&!n.classList.contains("pt"));
+      group.forEach(g=>g.classList.add("flashp"));setTimeout(()=>group.forEach(g=>g.classList.remove("flashp")),2600);
+      el.scrollIntoView({block:"start"});
+    }
+  }else window.scrollTo(0,0);
+  if(hl){const i=dv.querySelector("#tq");i.value=hl;tableSearch(hl);}
+}
+
+/* search index */
+const STOP=new Set("və ilə ki bu üçün nə neçə necə olan olur olunur edilir hansı hansi kim mən mənim var yoxsa ya da də dir dır dur dür olar ola olsa bir bəs əgər haqqında barədə görə zaman sonra qədər isə hər ancaq amma və ya kimi nədir nedir harada hara haraya nəyə niyə deyil deyiləm deyilem lazım lazim edə bilərəm bilər mümkün olmalı edilməlidir".split(" ").map(w=>fold(w)));
+const SYN={
+ "mohlet":["mohlet","texire"],"texire":["mohlet"],"sikayet":["sikayet","yuxari","mehkem"],"etiraz":["sikayet","razi olmadiqda"],
+ "mezuniyyet":["mezuniyyet"],"istirahet":["mezuniyyet"],"azad":["azad"],
+ "gorme":["gorme","goz","refraksiy","itiliy"],"goz":["goz","gorme"],"miopiya":["yaxingorme","refraksiy","miopiy"],"yaxingorme":["yaxingorme","miopiy"],
+ "hipermetropiya":["uzaqgorme","refraksiy"],"uzaqgorme":["uzaqgorme","hipermetrop"],"astigmatizm":["astigmatizm","refraksiy"],"kor":["korluq","gorme"],
+ "esitme":["esitme","qulaq","karliq"],"kar":["karliq","esitme"],"qulaq":["qulaq","otit","esitme"],
+ "tezyiq":["hipertoniy","tezyiq"],"hipertoniya":["hipertoniy"],"seker":["diabet","seker"],"diabet":["diabet","seker"],
+ "qaraciyer":["qaraciyer","hepatit"],"sariliq":["hepatit","sariliq"],"hepatit":["hepatit"],
+ "onurga":["onurga","skolioz","kifoz","osteoxondroz"],"skolioz":["skolioz","onurga"],"belin":["onurga","bel"],
+ "yastiayaqliliq":["yastiayaql"],"ayaq":["ayaq","yastiayaql"],"dabanin":["daban"],
+ "psixi":["psixi","ruhi","pozunt"],"ruhi":["psixi","ruhi"],"esebi":["nevroz","nevrotik","somatoform"],"depressiya":["depressiv","affektiv"],
+ "astma":["astma","bronxial"],"urek":["urek","kardi","revmat"],"vereme":["verem","tuberkul"],"verem":["verem","tuberkul"],"tuberkulyoz":["verem"],
+ "ceki":["ceki","kutle","bki"],"ariq":["zeif","qidalanma","ceki","kutle"],"kok":["piylenme","kutle"],"piylenme":["piylenme","kutle"],"boy":["boy","boyu"],
+ "dis":["dis","cene","ceyneme","dislem"],"ceyneme":["ceyneme","agapov","aqapov"],"sinig":["siniq","sumuk","travma"],"qiriq":["siniq","sumuk","travma"],
+ "narkotik":["narkoloji","psixoaktiv","narkoman"],"alkoqol":["psixoaktiv","alkoqol","narkoloji"],"hiv":["immuncatismazligi","iiv"],"qics":["immuncatismazligi","qics"],
+ "epilepsiya":["epilepsiy","qicolma"],"qicolma":["epilepsiy","qicolma"],"enurez":["enurez","sidik"],"kekeleme":["kekeleme","nitq"],
+ "yara":["yaralanma","travma","xesaret"],"travma":["travma","xesaret","yaralanma"],"xesaret":["xesaret","travma"],
+ "qrafa":["qrafa"],"kateqoriya":["kateqoriya","yararliliq"],"zabit":["zabit","iii qrafa"],"cagiris":["cagiris"],"cagirisci":["cagirisci","cagiris"],
+ "ehtiyat":["ehtiyat"],"kontrakt":["baglasma","kontrakt"],"video":["video","ses qeyd"],"telefon":["elektron kabinet"],
+ "elektron":["elektron"],"yas":["yas"],"qadin":["qadin","hamile"],"hamile":["hamile","dogus"]
+};
+const tok=s=>fold(s).replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean);
+const stem=w=>/^\d/.test(w)?w:w.length<=4?w:w.slice(0,Math.max(4,Math.min(5,w.length-2)));
+let IDX=null;
+function buildIndex(){
+  IDX=[];
+  // chapters: unit per point
+  CH.forEach(c=>{const by={};c.p.forEach(p=>{const k=p[0]||("_"+c.r);(by[k]=by[k]||[]).push(p[1]);});
+    Object.entries(by).forEach(([k,ps])=>IDX.push({kind:"pt",pt:k.startsWith("_")?"":k,ch:c.r,label:k.startsWith("_")?`${c.r} fəsil`:`Əsasnamə, ${k}-cü bənd (${c.r} fəsil)`,text:ps.join(" "),paras:ps,boost:1.5}));});
+  DATA.forEach(a=>{
+    IDX.push({kind:"art",n:a.n,b:"",label:`${a.n}-ci maddə · ${a.s}`,text:a.t+". "+a.i.map(i=>i[0]+") "+i[1]).join("; "),paras:[a.t,...a.i.map(i=>`${i[0]}) ${i[1]} — I: ${i[2][0]}, II: ${i[2][1]}, III: ${i[2][2]}`)],boost:1.6});
+    a.e.forEach((p,j)=>{if(typeof p==="string")IDX.push({kind:"exp",n:a.n,b:"",label:`${a.n}-ci maddənin izahı`,text:p,paras:[p]});});
+  });
+  const df={};
+  IDX.forEach(u=>{u.toks=tok(u.text).map(stem);u.len=u.toks.length;u.set=new Set(u.toks);u.set.forEach(t=>df[t]=(df[t]||0)+1);});
+  IDX.df=df;IDX.N=IDX.length;IDX.avg=IDX.reduce((s,u)=>s+u.len,0)/IDX.N;
+}
+function qTerms(q){
+  const raw=tok(q).filter(w=>!STOP.has(w)&&(w.length>2||/^\d/.test(w)));
+  const groups=raw.map(w=>{const p=stem(w),s=new Set();Object.keys(SYN).forEach(k=>{if(w.startsWith(k.slice(0,Math.min(k.length,5)))&&k.startsWith(w.slice(0,Math.min(w.length,5))))SYN[k].forEach(x=>tok(x).forEach(y=>{const z=stem(y);if(z!==p)s.add(z);}));});return {w,st:[p,...s],wt:[1,...[...s].map(()=>.55)]};});
+  return groups;
+}
+function search(q){
+  if(!IDX)buildIndex();
+  const G=qTerms(q);if(!G.length)return [];
+  const res=[],IDF={},dkeys=Object.keys(IDX.df);
+  G.forEach(g=>g.st.forEach(st=>{if(IDF[st]==null){const df=dkeys.filter(k=>k.startsWith(st)).reduce((s,k)=>s+IDX.df[k],0)||1;IDF[st]=Math.log(1+(IDX.N-df+0.5)/(df+0.5));}}));
+  IDX.forEach(u=>{
+    let score=0,hit=0;
+    G.forEach(g=>{
+      let best=0;
+      g.st.forEach((st,si)=>{
+        let tf=0;for(const t of u.toks)if(t.startsWith(st))tf++;
+        if(tf){const idf=IDF[st];const k1=1.2,b=.4;
+          const sc=g.wt[si]*idf*tf*(k1+1)/(tf+k1*(1-b+b*u.len/IDX.avg));if(sc>best)best=sc;}
+      });
+      if(best){score+=best;hit++;}
+    });
+    if(hit){score*=(hit/G.length)**2*(u.boost||1);res.push({u,score,hit});}
+  });
+  // direct article number
+  const m=q.match(/(\d{1,2})\s*[-–]?\s*(?:ci|cı|cu|cü)?\s*madd/i)||q.match(/madd\w*\s*(\d{1,2})/i);
+  if(m){const a=DATA.find(d=>d.n===+m[1]);if(a){const u=IDX.find(x=>x.kind==="art"&&x.n===a.n);res.push({u,score:1e6,hit:G.length});}}
+  res.sort((a,b)=>b.score-a.score);
+  const seen=new Set(),out=[];
+  for(const r of res){const key=r.u.kind+(r.u.pt||"")+(r.u.n||"")+r.u.text.slice(0,40);if(seen.has(key))continue;seen.add(key);out.push(r);if(out.length>=8)break;}
+  return {out,G};
+}
+function hlTerms(text,G){
+  const words=text.split(/(\s+)/);
+  return words.map(w=>{const f=stem(tok(w)[0]||"");if(f&&G.some(g=>g.st.some(st=>f.startsWith(st))))return `<mark>${esc(w)}</mark>`;return esc(w);}).join("");
+}
+function snippet(u,G){
+  if(u.kind==="art")return u.paras.map(p=>hlTerms(p,G)).join("<br>");
+  const sents=u.text.split(/(?<=[.;:])\s+/);
+  const sc=sents.map(s=>{const ts=tok(s).map(stem);return G.filter(g=>g.st.some(st=>ts.some(t=>t.startsWith(st)))).length;});
+  let bi=sc.indexOf(Math.max(...sc));
+  const pick=sents.slice(Math.max(0,bi-1),bi+2).join(" ");
+  return (bi>1?"… ":"")+hlTerms(pick.length>700?pick.slice(0,700)+"…":pick,G)+(bi+2<sents.length?" …":"");
+}
+
+const FAQ=[
+ ["Komissiyanın qərarından razı deyiləm. Haraya şikayət edə bilərəm?",["1.9"]],
+ ["Komissiyanın qərarı nə qədər müddətə qüvvədədir?",["1.9"]],
+ ["Sağlamlığa görə çağırışa möhlət neçə il və neçə dəfə verilir?",["2.21"]],
+ ["Möhlət bitdikdən sonra nə olur?",["2.21","2.21-1"]],
+ ["Müvəqqəti yararsız sayılan şəxs müayinədən yayınsa nə olur?",["2.22"]],
+ ["Yararlılıq kateqoriyaları hansılardır (A, B, C, Ç, D)?",["2.15"]],
+ ["I, II, III qrafalar kimlərə aiddir?",["8.1"]],
+ ["Çağırış komissiyasının qərarı çağırışçıya necə bildirilir?",["2.20"]],
+ ["B, C, Ç, D rəyləri yoxlanılırmı (nəzarət qaydası)?",["2.17","2.24"]],
+ ["Çağırışçını hansı həkim-mütəxəssislər müayinə edir?",["2.10"]],
+ ["Müayinə otağında video və səs yazısı aparılırmı?",["2.11"]],
+ ["Hərbi qulluqçuya xəstəliyə görə nə qədər məzuniyyət verilir?",["5.4"]],
+ ["Xidməti vəzifələrin icrasından azad etmə nə qədər olur?",["5.5"]],
+ ["Ehtiyatda olan “C” kateqoriyalı vətəndaşlar nə vaxt təkrar müayinə olunur?",["6.2"]],
+ ["Yararsız sayılmış şəxs hansı halda təkrar şəhadətləndirilir?",["6.3"]],
+ ["Xəsarətin səbəb əlaqəsi haqqında hansı qərarlar çıxarılır?",["7.2"],7],
+ ["Bir orqanın xəstəliyi digər orqana təsir edirsə, hansı maddə tətbiq olunur?",["8.4"]],
+ ["Narkoloji yoxlama necə aparılır?",["1.14"]]
+];
+function showQA(q){
+  const cv=document.getElementById("calcview");cv.hidden=false;
+  cv.innerHTML=`<div class="calc qa"><div class="dsec">Sual-cavab</div><h2>Əsasnamə üzrə sual verin</h2>
+   <div class="src">Cavablar internetsiz, Əsasnamənin rəsmi mətnindən (I–VIII fəsillər, Xəstəliklər cədvəli və izahlar) axtarılaraq verilir. Alət cavab uydurmur — ən uyğun abzasları mənbə ilə göstərir.</div>
+   <div class="qbox"><input id="qa_q" type="search" placeholder="Məs.: möhlət neçə il verilir? · skolioz neçə dərəcə olsa yararsızdır? · miopiya -6"><button class="btn" id="qa_go">Axtar</button></div>
+   <div id="qa_out"></div>
+   <h3 style="font-size:15px;margin:22px 0 8px">Hazır suallar</h3>
+   <div class="faq">${FAQ.map((f,i)=>`<button data-faq="${i}">${esc(f[0])}</button>`).join("")}</div></div>`;
+  const inp=cv.querySelector("#qa_q");
+  const go=()=>renderQA(inp.value);
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+  cv.querySelector("#qa_go").addEventListener("click",go);
+  let tmr;inp.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(go,250);});
+  cv.querySelector(".faq").addEventListener("click",e=>{const b=e.target.closest("[data-faq]");if(b)renderFAQ(+b.dataset.faq);});
+  if(q){inp.value=q;go();}
+  inp.focus();
+}
+function srcLink(u){
+  if(u.kind==="pt")return u.pt?`<span class="lnk" data-pt="${u.pt}">${esc(u.label)} — mətndə aç →</span>`:esc(u.label);
+  return `<span class="lnk" data-art="${u.n}" data-b="">${esc(u.label)} — maddəni aç →</span>`;
+}
+function renderQA(q){
+  const out=document.getElementById("qa_out");
+  if(!q.trim()){out.innerHTML="";return;}
+  const r=search(q);
+  if(!r.out||!r.out.length){out.innerHTML=`<div class="out">Uyğun mətn tapılmadı. Sualı başqa sözlərlə yazın və ya hazır suallara baxın.</div>`;return;}
+  const [top,...rest]=r.out;
+  out.innerHTML=`<div class="ans"><div class="lbl">Ən uyğun cavab</div><div class="atext">${top.u.kind==="pt"?top.u.paras.map(p=>`<p>${hlTerms(p,r.G)}</p>`).join(""):`<p>${snippet(top.u,r.G)}</p>`}</div><div class="asrc">${srcLink(top.u)}</div></div>
+   ${rest.length?`<div class="lbl" style="margin:14px 0 6px">Digər uyğun yerlər</div>`+rest.map(x=>`<div class="hit"><div class="asrc">${srcLink(x.u)}</div><div class="hsn">${snippet(x.u,r.G)}</div></div>`).join(""):""}`;
+}
+function renderFAQ(i){
+  const [q,pts,max]=FAQ[i];
+  const out=document.getElementById("qa_out");
+  out.innerHTML=`<div class="ans"><div class="lbl">Sual</div><h3 style="margin:2px 0 10px;font-size:16px">${esc(q)}</h3>`+
+   pts.map(pt=>{let ps=ptParas(pt);if(max)ps=ps.slice(0,max);return `<div class="atext">${ps.map(p=>`<p>${esc(p)}</p>`).join("")}</div><div class="asrc"><span class="lnk" data-pt="${pt}">Əsasnamə, ${pt}-cü bənd (${ptChapter(pt)} fəsil) — mətndə aç →</span></div>`;}).join("")+`</div>`;
+  out.scrollIntoView({block:"start",behavior:"smooth"});
+}
+
+/* wizard */
+const WZ={g:null,s:null,n:null};
+function showWizard(){
+  const cv=document.getElementById("calcview");cv.hidden=false;
+  const secs=[...new Set(DATA.map(a=>a.s))];
+  const step=(n,t,body,on)=>`<div class="wstep${on?" on":""}"><div class="wn">${n}</div><div class="wb"><div class="wt">${t}</div>${body}</div></div>`;
+  let h=`<div class="calc"><div class="dsec">Sual-cavab</div><h2>Addım-addım seçim</h2><div class="src">Suallara cavab verin — sonda maddə, bənd və yararlılıq kateqoriyası göstəriləcək.</div>`;
+  h+=step(1,"Şəhadətləndirilən kimdir?",`<div class="wopts">${[["I qrafa","ilkin hərbi qeydiyyata alınan, hərbi xidmətə çağırılan"],["II qrafa","çağırış üzrə hərbi xidmət keçən hərbi qulluqçu"],["III qrafa","zabit, gizir, miçman, kontrakt üzrə hərbi qulluqçu"]].map((o,i)=>`<button data-wg="${i}" class="${WZ.g===i?"sel":""}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join("")}</div>`,WZ.g==null);
+  if(WZ.g!=null)h+=step(2,"Hansı orqan sistemi?",`<div class="wopts sm">${secs.map(s=>`<button data-ws="${esc(s)}" class="${WZ.s===s?"sel":""}">${esc(s)}</button>`).join("")}</div>`,WZ.s==null);
+  if(WZ.s!=null)h+=step(3,"Hansı xəstəlik?",`<div class="wopts list">${DATA.filter(a=>a.s===WZ.s).map(a=>`<button data-wn="${a.n}" class="${WZ.n===a.n?"sel":""}"><b>${a.n}.</b> ${esc(a.t)}</button>`).join("")}</div>`,WZ.n==null);
+  if(WZ.n!=null){
+    const a=DATA.find(d=>d.n===WZ.n);const rs=rows(a);
+    h+=step(4,"Vəziyyət hansı bəndə uyğundur?",`<div class="wopts list">${rs.map(r=>`<button data-wk="${r.k||"_"}"><b>${r.k?r.k+")":""}</b> ${esc(r.t)} ${badge(r.c[WZ.g],true)}</button>`).join("")}</div>
+     <div style="font-size:12.5px;color:var(--muted);margin-top:6px">Bəndi seçəndə nəticə, izah və ƏTC tələbləri ilə əsas səhifədə açılacaq.</div>`,true);
+  }
+  if(WZ.g!=null)h+=`<button class="btn ghost" id="wz_reset" style="margin-top:12px">Yenidən başla</button>`;
+  cv.innerHTML=h+`</div>`;
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-wg],[data-ws],[data-wn],[data-wk],#wz_reset,[data-pt]");if(!t)return;
+  if(t.dataset.pt){showView("ch:"+t.dataset.pt);return;}
+  if(t.id==="wz_reset"){WZ.g=WZ.s=WZ.n=null;showWizard();return;}
+  if(t.dataset.wg!=null){WZ.g=+t.dataset.wg;WZ.s=WZ.n=null;}
+  else if(t.dataset.ws!=null){WZ.s=t.dataset.ws;WZ.n=null;}
+  else if(t.dataset.wn!=null){WZ.n=+t.dataset.wn;}
+  else if(t.dataset.wk!=null){S.g=WZ.g;S.art=DATA.find(d=>d.n===WZ.n);S.item=t.dataset.wk;renderList._scrolled=false;showView("x");renderAll();return;}
+  showWizard();
+  const ons=document.querySelectorAll(".wstep.on");if(ons.length)ons[ons.length-1].scrollIntoView({block:"nearest",behavior:"smooth"});
+});
+
 /* ---- calculators ---- */
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null;};
 const f1=n=>n.toLocaleString("az",{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -694,6 +928,11 @@ function showView(v,go){
   dv.hidden=mv.hidden=cv.hidden=true;
   if(v==="x"){mv.hidden=false;return;}
   if(v.startsWith("c:")){cv.hidden=false;showCalc(v.slice(2));window.scrollTo(0,0);return;}
+  if(v==="q"){showQA();window.scrollTo(0,0);return;}
+  if(v==="w"){showWizard();window.scrollTo(0,0);return;}
+  if(v==="ch"||v.startsWith("ch:")){
+    document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.v==="ch"));
+    showChapters(v.slice(3)||null);return;}
   const [tid,sub]=v.split(":");
   dv.hidden=false;
   const T=EXTRA.T.find(t=>String(t.id)===tid);

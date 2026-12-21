@@ -14,7 +14,7 @@ guard='''<script>
 })();
 </script>
 </body>'''
-app=s.replace('/*DATA*/',open(W+'data.json').read()).replace('/*EXTRA*/',json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'))
+app=s.replace('/*DATA*/',open(W+'data.json').read()).replace('/*CH*/',open(W+'ch.json').read()).replace('/*EXTRA*/',json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'))
 app=app.replace('</body>',guard,1)
 pass
 P=base64.b64encode(gzip.compress(app.encode('utf-8'),9,mtime=0)).decode()
