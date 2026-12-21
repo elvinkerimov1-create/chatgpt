@@ -201,7 +201,7 @@ const S={g:0,q:"",art:null,item:null,sheet:[]};
 try{const s=JSON.parse(localStorage.getItem("hhe-state-2026")||"{}");if(s.g!=null)S.g=s.g;if(Array.isArray(s.sheet))S.sheet=s.sheet;}catch(e){}
 function save(){try{localStorage.setItem("hhe-state-2026",JSON.stringify({g:S.g,sheet:S.sheet}))}catch(e){}}
 function readHash(){
-  const h=new URLSearchParams(location.hash.slice(1));
+  let h;try{h=new URLSearchParams(location.hash.slice(1));}catch(e){return;}
   if(h.has("q")){const g=+h.get("q")-1;if(g>=0&&g<3)S.g=g;}
   if(h.has("m")){const n=+h.get("m");S.art=DATA.find(a=>a.n===n)||null;}
   S.item=h.get("b")||null;
@@ -210,7 +210,7 @@ function writeHash(){
   const h=new URLSearchParams();h.set("q",S.g+1);
   if(S.art)h.set("m",S.art.n);
   if(S.item)h.set("b",S.item);
-  history.replaceState(null,"","#"+h.toString());
+  try{history.replaceState(null,"","#"+h.toString());}catch(e){/* sandbox: URL dəyişdirilə bilmir */}
 }
 
 /* ---- render: list ---- */
@@ -357,7 +357,10 @@ document.getElementById("detail").addEventListener("click",e=>{
   const it=e.target.closest(".item");
   if(it){S.item=it.dataset.k;renderDetail();writeHash();return;}
   if(e.target.id==="add"){S.sheet.push({n:S.art.n,k:S.item,g:S.g});renderDetail();renderSheet();save();}
-  if(e.target.id==="copy"){navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{e.target.textContent="✓ Kopyalandı";setTimeout(()=>e.target&&(e.target.textContent="Linki kopyala"),1500)});}
+  if(e.target.id==="copy"){
+    const btn=e.target,done=t=>{btn.textContent=t;setTimeout(()=>btn.textContent="Linki kopyala",1500)};
+    try{navigator.clipboard.writeText(location.href).then(()=>done("✓ Kopyalandı"),()=>done("Kopyalamaq mümkün olmadı"));}catch(err){done("Kopyalamaq mümkün olmadı");}
+  }
 });
 document.getElementById("sheet").addEventListener("click",e=>{
   if(e.target.classList.contains("x")){S.sheet.splice(+e.target.dataset.i,1);renderDetail();renderSheet();save();}
