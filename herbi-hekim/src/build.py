@@ -31,7 +31,7 @@ def cyrb53(st,seed=0):
     return 4294967296*(2097151&h2)+(h1&0xffffffff)
 H=cyrb53(P)
 import static
-ST=static.build(os.environ.get('LINK','https://elvinkerimov1-create.github.io/chatgpt/herbi-hekim/'))
+ST=static.build(os.environ.get('LINK','https://elvinkerimov1-create.github.io/herbi-hekim/'))
 CSS2=static.CSS
 loader=f'''<!DOCTYPE html>
 <html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
