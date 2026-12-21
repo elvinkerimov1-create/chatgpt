@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hərbi-həkim ekspertizası — Xəstəliklər cədvəli</title>
+<style>
+:root{
+  --bg:#f4f5f7;--panel:#fff;--ink:#1c2230;--muted:#667085;--line:#e3e6eb;--accent:#2f5d50;
+  --A:#1f8a4c;--B:#4f9a2f;--C:#d97706;--Ç:#2563eb;--D:#c62828;--na:#98a2b3;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+header{background:var(--accent);color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:650;flex:1 1 260px}
+header h1 small{display:block;font-weight:400;opacity:.8;font-size:12.5px}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:#fff;padding:7px 14px;border-radius:8px;text-align:left;line-height:1.2}
+.seg button b{display:block;font-size:14px}
+.seg button span{font-size:11px;opacity:.85}
+.seg button.on{background:#fff;color:var(--accent)}
+.warn{background:#fff7e6;border-bottom:1px solid #f3d9a4;color:#6b4e16;font-size:13px;padding:7px 20px}
+main{display:grid;grid-template-columns:300px 1fr 290px;gap:14px;padding:14px 14px 14px 0;height:calc(100vh - 92px)}
+.shell{display:grid;grid-template-columns:236px 1fr;align-items:start}
+.content{min-width:0}
+aside#side{position:sticky;top:0;height:calc(100vh - 0px);overflow:auto;background:#1f3d35;color:#dfe9e5;padding:12px 0 0;display:flex;flex-direction:column}
+aside#side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9fbab0;padding:14px 16px 5px}
+aside#side button{display:block;width:100%;text-align:left;border:0;background:none;color:#e8f0ed;padding:7px 16px;font-size:13.5px;line-height:1.3;border-left:3px solid transparent}
+aside#side button.sub{padding-left:30px;font-size:12.5px;color:#c4d6cf}
+aside#side button:hover{background:rgba(255,255,255,.07)}
+aside#side button.on{background:rgba(255,255,255,.12);border-left-color:#8fd3b8;color:#fff;font-weight:600}
+aside#side .author{margin-top:auto;padding:14px 16px;font-size:12px;color:#b9cfc7;border-top:1px solid rgba(255,255,255,.12);line-height:1.45}
+aside#side .author b{color:#fff;font-weight:600}
+#menuBtn{display:none;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:8px;padding:6px 10px;font-size:16px}
+.calc{max-width:880px}
+.calc h2{margin:0 0 4px;font-size:19px}
+.calc .src{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.calc .src.gen{color:#8a5a00}
+.calc .form{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.calc label{display:flex;flex-direction:column;font-size:12.5px;color:#475467;gap:4px}
+.calc input,.calc select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;width:150px}
+.calc select{width:auto;min-width:180px}
+.out{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbfcfd;margin-top:8px}
+.out .big{font-size:30px;font-weight:800;color:var(--accent)}
+.out .cls{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-weight:600;font-size:14px;vertical-align:middle}
+.out ul{margin:8px 0 0;padding-left:20px;font-size:14px}
+.out li{margin:4px 0}
+.g0{background:#e3f4ea;color:#17663a}.g1{background:#fff4dc;color:#7a5200}.g2{background:#ffe7d1;color:#8a3f00}.g3{background:#fdecec;color:#a51d1d}
+table.res{border-collapse:collapse;font-size:13.5px;margin-top:8px}
+table.res td,table.res th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.teeth{display:grid;grid-template-columns:repeat(15,44px);gap:5px;margin:8px 0}
+.tooth{border:1px solid #cfd6de;border-radius:8px;background:#fff;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:650;user-select:none}
+.tooth small{font-weight:400;font-size:10.5px;color:var(--muted)}
+.tooth.off{background:#fdecec;border-color:#e9a3a3;color:#a51d1d;text-decoration:line-through}
+.tooth.na{background:#fff4dc;border-color:#f0d49a}
+.tgap{width:44px}
+.calc a.lnk,.calc .lnk{font-weight:600}
+
+.col{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0}
+.col h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0;padding:12px 14px 8px}
+.search{padding:12px;border-bottom:1px solid var(--line)}
+.search input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,93,80,.15)}
+.search .hint{font-size:12px;color:var(--muted);margin-top:6px}
+.list{overflow:auto;flex:1}
+.sec{position:sticky;top:0;background:#f8f9fb;font-size:11.5px;font-weight:650;color:var(--muted);padding:6px 14px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.03em}
+.art{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid #f0f1f4;cursor:pointer;align-items:flex-start}
+.art:hover{background:#f6f8f7}
+.art.on{background:#e8f1ee}
+.art .no{font-weight:700;min-width:28px;color:var(--accent)}
+.art .nm{flex:1;font-size:13.5px}
+.art .nm em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.dots{display:flex;gap:3px;flex-wrap:wrap;max-width:70px;justify-content:flex-end}
+.dot{width:16px;height:16px;border-radius:4px;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+mark{background:#fde68a;padding:0 1px;border-radius:2px}
+.detail{overflow:auto;padding:18px 22px}
+.empty{color:var(--muted);text-align:center;margin-top:18vh}
+.empty b{display:block;font-size:42px;color:#cfd4dc}
+.dsec{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.dtitle{font-size:20px;margin:4px 0 14px;line-height:1.35}
+.dtitle .num{color:var(--accent)}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;cursor:pointer;background:#fff}
+.item:hover{border-color:#b9c7c1}
+.item.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(47,93,80,.2)}
+.item .k{font-weight:700;color:var(--accent)}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:34px;padding:0 10px;border-radius:8px;color:#fff;font-weight:750;font-size:17px;white-space:nowrap}
+.badge.sm{min-width:30px;height:24px;font-size:13px;padding:0 7px;border-radius:6px}
+.result{margin-top:16px;border-radius:12px;padding:16px;border:2px solid;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.result .big{width:84px;height:84px;border-radius:14px;color:#fff;display:grid;place-items:center;font-size:36px;font-weight:800;line-height:1}
+.result .big.two{font-size:24px}
+.result h3{margin:0 0 4px;font-size:17px}
+.result p{margin:2px 0;font-size:14px}
+.result .note{font-size:13px;color:#475467;margin-top:6px}
+.result .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:8px 14px;font-size:14px}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+table.cmp{width:100%;border-collapse:collapse;margin-top:16px;font-size:13.5px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.cmp th{background:#f8f9fb;font-weight:600}
+table.cmp td.c,table.cmp th.c{text-align:center;white-space:nowrap;width:92px}
+table.cmp th.cur,table.cmp td.cur{background:#eef5f2}
+.exp{margin-top:18px}
+.exp summary{cursor:pointer;font-weight:600;color:var(--accent);padding:6px 0}
+.exp p{margin:6px 0;font-size:14px;color:#344054}
+.exp p.hl{background:#eef5f2;border-left:3px solid var(--accent);padding:4px 8px;margin-left:-11px}
+.sheet{padding:12px 14px;overflow:auto;flex:1}
+.sheet .row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f0f1f4;font-size:13px}
+.sheet .row .x{border:0;background:none;color:var(--muted);font-size:18px;line-height:1}
+.sheet .row .x:hover{color:var(--D)}
+.total{border-top:1px solid var(--line);padding:14px}
+.total .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.total .val{display:flex;gap:12px;align-items:center;margin-top:6px}
+.total .val p{margin:0;font-size:13.5px}
+.total small{display:block;color:var(--muted);font-size:12px;margin-top:8px}
+.legend{padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;display:grid;gap:4px}
+.legend div{display:flex;gap:8px;align-items:center}
+abbr{text-decoration:underline dotted;cursor:help}
+footer{font-size:12px;color:var(--muted);padding:0 20px 14px}
+nav.tabs{display:none;gap:4px;padding:10px 14px 0;flex-wrap:wrap}
+nav.tabs button{border:1px solid var(--line);border-bottom:0;background:#e9ecef;color:#344054;padding:8px 14px;border-radius:9px 9px 0 0;font-size:14px}
+nav.tabs button.on{background:var(--panel);color:var(--accent);font-weight:650}
+#calcview{margin:14px 14px 14px 0;padding:18px 22px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#docview{margin:14px 14px 14px 0;padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#docview h2{margin:0 0 4px;font-size:19px}
+#docview .tool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 14px;position:sticky;top:0;background:var(--panel);padding:8px 0;z-index:3}
+#docview .tool input{padding:8px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;min-width:260px}
+#docview .tool a{font-size:13px;color:var(--accent);border:1px solid #cfe0da;border-radius:7px;padding:5px 9px;text-decoration:none;background:#f3f8f6}
+#docview p{font-size:14px;color:#344054;margin:8px 0}
+#docview p.sub{font-weight:650;color:var(--ink);margin-top:22px}
+.tw{scroll-margin-top:70px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0 14px;max-height:78vh}
+table.dt{border-collapse:collapse;font-size:12.5px;min-width:100%}
+table.dt td{border:1px solid #dde1e6;padding:5px 7px;vertical-align:top;min-width:42px}
+table.dt tr.h td{background:#f3f5f8;font-weight:600;font-size:11.5px;text-align:center;vertical-align:middle;min-width:70px}
+table.dt tr.cap td{background:#fbfbfc;font-size:13px;padding:10px 12px;line-height:1.55}
+table.dt tr:not(.h):not(.cap):hover td{background:#f4f8f6}
+table.dt td.ys{background:#fdecec;color:#a51d1d;font-weight:650;text-align:center}
+table.dt td.ys2{background:#fdf3f3;color:#8a2a2a}
+table.dt td.fd{background:#fff4dc;color:#7a5200;font-weight:600;text-align:center}
+table.dt tr.flash td{animation:fl 2.2s ease-out}
+@keyframes fl{0%,40%{background:#fde68a}100%{}}
+table.dt mark{background:#fde68a}
+.etc{margin-top:16px;border:1px solid #d6e3de;border-radius:10px;background:#f7fbf9;padding:12px 14px}
+.etc h4{margin:0 0 8px;font-size:14.5px}
+.etc .er{border-top:1px solid #e1ebe7;padding:8px 0}
+.etc .er:first-of-type{border-top:0}
+.etc .lb{font-size:13px;color:#344054}
+.etc .lb b{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:12px;border-radius:6px;padding:3px 7px;border:1px solid var(--line);background:#fff;max-width:100%}
+.chip.ys{border-color:#f1b7b7;background:#fdecec;color:#8a1c1c}
+.chip.fd{border-color:#f0d49a;background:#fff4dc;color:#6b4a00}
+.chip b{margin-right:4px}
+.lnk{color:var(--accent);text-decoration:underline;cursor:pointer}
+.reflinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.reflinks button{border:1px solid #cfe0da;background:#f3f8f6;color:var(--accent);border-radius:7px;padding:5px 10px;font-size:13px}
+@media (max-width:1280px){
+  main{grid-template-columns:280px 1fr;height:auto}
+  .col.sheetcol{grid-column:1/-1}
+  .col.listcol{max-height:80vh}
+}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  aside#side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:50;transform:translateX(-100%);transition:transform .2s;height:100vh}
+  aside#side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  #menuBtn{display:inline-block}
+  main{padding:14px}
+}
+@media (max-width:720px){
+  main{grid-template-columns:1fr;padding:8px}
+  .col.listcol{max-height:45vh}
+  header{padding:10px}
+  .seg button{padding:6px 9px}
+}
+@media print{
+  header .seg,.warn,.listcol,.detail,.legend,.x,footer .nop,aside#side,#menuBtn{display:none!important}
+  .shell{display:block}
+  main{display:block;height:auto}
+  .col{border:0}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+  <button id="menuBtn" aria-label="Menyu">☰</button>
+  <h1>Hərbi-həkim ekspertizası — Xəstəliklər cədvəli
+    <small>Nazirlər Kabinetinin 29.02.2008-ci il tarixli 59 nömrəli qərarı (23.10.2026-cı il tarixli 354 nömrəli qərara qədər dəyişikliklər daxil)</small></h1>
+  <div class="seg" id="seg">
+    <button data-g="0"><b>I qrafa</b><span>ilkin qeydiyyat, çağırış</span></button>
+    <button data-g="1"><b>II qrafa</b><span>müddətli hərbi qulluqçular</span></button>
+    <button data-g="2"><b>III qrafa</b><span>zabit, gizir, kontrakt</span></button>
+  </div>
+</header>
+<div class="warn">⚠ Məlumat xarakterlidir. Hərbi xidmətə yararlılıq haqqında qərarı yalnız hərbi-həkim komissiyası müayinə nəticələri əsasında çıxarır.</div>
+<div class="shell">
+<aside id="side">
+  <div class="grp">Əsas</div>
+  <button data-v="x" class="on">🩺 Xəstəliklər cədvəli</button>
+  <div class="grp">Cədvəllər</div>
+  <button data-v="1">1 · Tənəffüs çatışmazlığı</button>
+  <button data-v="2">2 · Oynaqlarda hərəkət</button>
+  <button data-v="3">3 · ƏTC (əlavə tələblər)</button>
+  <button data-v="3:a" class="sub">a) qoşun növləri</button>
+  <button data-v="3:b" class="sub">b) RM, İŞM, RYK, EMS…</button>
+  <button data-v="3:c" class="sub">c) uçot ixtisasları</button>
+  <button data-v="3:ç" class="sub">ç) təhsil müəssisələri</button>
+  <button data-v="3:boy" class="sub">DSX: boy və çəki</button>
+  <div class="grp">Hesablamalar</div>
+  <button data-v="c:bki">Bədən kütləsi indeksi (BKİ)</button>
+  <button data-v="c:dis">Çeynəmə səmərəliliyi (Aqapov)</button>
+  <button data-v="c:ten">Tənəffüs çatışmazlığı dərəcəsi</button>
+  <button data-v="c:oyn">Oynaqlarda hərəkətin məhdudlaşması</button>
+  <button data-v="c:men">Mentzer indeksi</button>
+  <button data-v="c:pin">Pinye indeksi</button>
+  <div class="author" id="author">Hazırladı:<br><b>tibb xidməti leytenantı<br>Elvin Kərimov</b></div>
+</aside>
+<div class="content">
+<section id="calcview" hidden></section>
+<section id="docview" hidden></section>
+<main id="mainview">
+  <section class="col listcol">
+    <div class="search">
+      <input id="q" type="search" placeholder="Maddə nömrəsi və ya xəstəlik adı…" autocomplete="off">
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+  <section class="col"><div class="detail" id="detail"></div></section>
+  <section class="col sheetcol">
+    <h2>Diaqnozlar siyahısı</h2>
+    <div class="sheet" id="sheet"></div>
+    <div class="total" id="total"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+</main>
+<footer>Mənbə: “Hərbi-həkim ekspertizası haqqında Əsasnamə”, IX fəsil — Xəstəliklər cədvəli (1–78-ci maddələr) və 1–3 nömrəli cədvəllər, 23.10.2026-cı il redaksiyası. <span class="nop">· <a href="#" onclick="window.print();return false">Siyahını çap et</a></span><br>Hazırladı: tibb xidməti leytenantı Elvin Kərimov</footer>
+</div>
+</div>
+
+<script>
+const DATA = /*DATA*/;
+const EXTRA = /*EXTRA*/;
+const G = ["I qrafa","II qrafa","III qrafa"];
+const CAT = {
+  "A":{t:"Hərbi xidmətə yararlıdır",c:"var(--A)",r:0},
+  "B":{t:"Sıradankənar hərbi xidmətə yararlıdır",c:"var(--B)",r:1},
+  "C":{t:"Sülh dövründə hərbi xidmətə yararsız, müharibə dövründə məhdud yararlıdır",c:"var(--C)",r:2},
+  "Ç":{t:"Hərbi xidmətə müvəqqəti yararsızdır",c:"var(--Ç)",r:-1},
+  "D":{t:"Həm sülh, həm də müharibə dövründə hərbi xidmətə yararsızdır",c:"var(--D)",r:3},
+  "—":{t:"Bu qrafa üçün nəzərdə tutulmayıb",c:"var(--na)",r:-2},
+  "?":{t:"Mənbə sənəddə bu qrafa üçün kateqoriya göstərilməyib",c:"var(--na)",r:-2}
+};
+const ABBR = {
+  "HDQ":"hava-desant qoşunları","ÜH":"Hərbi Dəniz Qüvvələrinin, Dövlət Sərhəd Xidmətinin üzən heyəti",
+  "DP":"dəniz piyadası","XQ":"xüsusi qurğular","FƏRDİ":"yararlılıq fərdi müəyyən edilir",
+  "YS":"həmin qoşun növündə / ixtisasda xidmətə yararsızdır","ƏTC":"sağlamlıq vəziyyətinə əlavə tələblər cədvəli (3 nömrəli cədvəl)"
+};
+
+/* ---- category parsing ---- */
+function parseCat(raw){
+  raw=(raw||"").trim();
+  if(!raw||raw==="—") return {main:"—",alt:null,raw:"—",notes:[]};
+  if(raw==="?") return {main:"?",alt:null,raw:"göstərilməyib",notes:["Rəsmi mətndə bu xana boşdur — komissiyaya müraciət edin."]};
+  if(/^C və ya B FƏRDİ$/.test(raw)) return {main:"C",alt:"B",raw,notes:["Fərdi qiymətləndirmə ilə C və ya B kateqoriyası təyin edilir."]};
+  const m=raw.match(/^(A|B|C|Ç|D)\s*[-,]?\s*(.*)$/);
+  const main=m?m[1]:raw[0], rest=m?m[2].trim():"";
+  const notes=[];
+  if(/^\d$/.test(rest)) notes.push(`ƏTC üzrə təyinat göstəricisi: ${rest} (3 nömrəli cədvəl, a).`);
+  else if(rest){
+    let s=rest.replace(/-\s+də/g,"-də").replace(/,\s*$/,"");
+    notes.push(s);
+  }
+  return {main,alt:null,raw,notes};
+}
+function catColor(k){return (CAT[k]||CAT["—"]).c}
+function badge(raw,sm){
+  const p=parseCat(raw);
+  const label=p.alt?`${p.main}/${p.alt}`:p.main;
+  return `<span class="badge${sm?" sm":""}" style="background:${catColor(p.main)}" title="${esc(p.raw)}">${label}</span>`;
+}
+function abbrify(s){
+  return esc(s).replace(/(HDQ|ÜH|DP|XQ|FƏRDİ|YS|ƏTC)/g,(k)=>`<abbr title="${ABBR[k]}">${k}</abbr>`);
+}
+
+/* ---- helpers ---- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fold=s=>s.toLocaleLowerCase("az").replace(/[əä]/g,"e").replace(/ı/g,"i").replace(/i̇/g,"i").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ç/g,"c").replace(/ş/g,"s").replace(/ğ/g,"g");
+function hlText(text,q){
+  if(!q) return esc(text);
+  const f=fold(text), fq=fold(q);
+  const i=f.indexOf(fq);
+  if(i<0||f.length!==text.length) return esc(text);
+  return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length));
+}
+function rows(a){ // decision rows of an article
+  if(a.i.length) return a.i.map(([k,t,c])=>({k,t,c}));
+  return [{k:"",t:a.t,c:a.c}];
+}
+DATA.forEach(a=>{
+  a.f=fold(a.t+" "+a.i.map(x=>x[1]).join(" "));
+  a.fe=fold(a.e.filter(p=>typeof p==="string").join(" "));
+});
+
+/* ---- state ---- */
+const S={g:0,q:"",art:null,item:null,sheet:[]};
+try{const s=JSON.parse(localStorage.getItem("hhe-state-2026")||"{}");if(s.g!=null)S.g=s.g;if(Array.isArray(s.sheet))S.sheet=s.sheet;}catch(e){}
+function save(){try{localStorage.setItem("hhe-state-2026",JSON.stringify({g:S.g,sheet:S.sheet}))}catch(e){}}
+function readHash(){
+  let h;try{h=new URLSearchParams(location.hash.slice(1));}catch(e){return;}
+  if(h.has("q")){const g=+h.get("q")-1;if(g>=0&&g<3)S.g=g;}
+  if(h.has("m")){const n=+h.get("m");S.art=DATA.find(a=>a.n===n)||null;}
+  S.item=h.get("b")||null;
+}
+function writeHash(){
+  const h=new URLSearchParams();h.set("q",S.g+1);
+  if(S.art)h.set("m",S.art.n);
+  if(S.item)h.set("b",S.item);
+  try{history.replaceState(null,"","#"+h.toString());}catch(e){/* sandbox: URL dəyişdirilə bilmir */}
+}
+
+/* ---- render: list ---- */
+function renderList(){
+  const q=S.q.trim(), fq=fold(q);
+  let res=DATA;
+  let hint=`${DATA.length} maddə · “/” — axtarışa keç`;
+  if(q){
+    const num=q.match(/^(\d{1,2})\s*[-.]?\s*([a-zçğə])?\)?$/i);
+    if(num){
+      res=DATA.filter(a=>String(a.n).startsWith(num[1]));
+    }else{
+      const inName=DATA.filter(a=>a.f.includes(fq));
+      const inExp=DATA.filter(a=>!a.f.includes(fq)&&a.fe.includes(fq));
+      inExp.forEach(a=>a._exp=true); inName.forEach(a=>a._exp=false);
+      res=inName.concat(inExp);
+    }
+    hint=res.length?`${res.length} nəticə`:"Heç nə tapılmadı";
+  }
+  document.getElementById("hint").textContent=hint;
+  let html="",sec=null;
+  res.forEach(a=>{
+    if(!q&&a.s!==sec){sec=a.s;html+=`<div class="sec">${esc(sec)}</div>`;}
+    const dots=rows(a).map(r=>{const p=parseCat(r.c[S.g]);return `<span class="dot" style="background:${catColor(p.main)}" title="${r.k?r.k+") ":""}${esc(r.c[S.g])}">${p.main==="—"?"·":p.main}</span>`}).join("");
+    let sub="";
+    if(q&&!/^\d/.test(q)){
+      const it=a.i.find(x=>fold(x[1]).includes(fq));
+      if(it) sub=`<em>${it[0]}) ${hlText(it[1],q)}</em>`;
+      else if(a._exp) sub=`<em>izah mətnində uyğunluq var</em>`;
+    }
+    html+=`<div class="art${S.art===a?" on":""}" data-n="${a.n}"><span class="no">${a.n}</span><span class="nm">${hlText(a.t,q)}${sub}</span><span class="dots">${dots}</span></div>`;
+  });
+  const list=document.getElementById("list");
+  list.innerHTML=html;
+  const on=list.querySelector(".art.on");
+  if(on&&!renderList._scrolled){on.scrollIntoView({block:"center"});renderList._scrolled=true;}
+}
+
+/* ---- render: detail ---- */
+function renderDetail(){
+  const el=document.getElementById("detail");
+  const a=S.art;
+  if(!a){
+    el.innerHTML=`<div class="empty"><b>⌕</b>Soldan maddə seçin və ya axtarın.<br><small>Seçilmiş qrafa: <strong>${G[S.g]}</strong></small></div>`;
+    return;
+  }
+  const rs=rows(a);
+  if(rs.length===1&&!S.item) S.item=rs[0].k||"_";
+  const sel=rs.find(r=>(r.k||"_")===S.item)||null;
+  let h=`<div class="dsec">${esc(a.s)}</div>
+  <div class="dtitle"><span class="num">${a.n}-ci maddə.</span> ${esc(a.t)}</div>`;
+  if(a.i.length){
+    h+=`<div class="items">`+rs.map(r=>`<div class="item${sel===r?" on":""}" data-k="${r.k}"><span class="k">${r.k})</span><span>${esc(r.t)}</span>${badge(r.c[S.g],true)}</div>`).join("")+`</div>`;
+  }
+  if(sel){
+    const p=parseCat(sel.c[S.g]);
+    const info=CAT[p.main]||CAT["—"];
+    const key=sel.k||"_";
+    const inSheet=S.sheet.some(x=>x.n===a.n&&x.k===key&&x.g===S.g);
+    h+=`<div class="result" style="border-color:${info.c};background:color-mix(in srgb,${info.c} 7%,#fff)">
+      <div class="big${p.alt?" two":""}" style="background:${info.c}">${p.alt?p.main+"/"+p.alt:p.main}</div>
+      <div><h3>${G[S.g]} · ${a.n}${sel.k?"-"+sel.k:""} → “${esc(p.raw)}”</h3>
+        <p>${p.alt?`<b>C</b> — ${CAT.C.t}<br><b>B</b> — ${CAT.B.t}`:esc(info.t)}</p>
+        ${p.notes.map(n=>`<div class="note">${abbrify(n)}</div>`).join("")}
+        ${p.main==="Ç"?`<div class="note">Müalicədən (möhlət müddətindən) sonra təkrar şəhadətləndirmə aparılır — izaha baxın.</div>`:""}
+      </div>
+      <div class="acts">
+        <button class="btn" id="add" ${inSheet||p.main==="—"||p.main==="?"?"disabled":""}>${inSheet?"✓ Siyahıdadır":"+ Diaqnozlar siyahısına əlavə et"}</button>
+        <button class="btn ghost" id="copy">Linki kopyala</button>
+      </div>
+    </div>`;
+  }
+  // comparison table
+  h+=`<table class="cmp"><thead><tr><th>${a.i.length?"Bənd":"Maddə"}</th>${G.map((g,i)=>`<th class="c${i===S.g?" cur":""}">${g}</th>`).join("")}</tr></thead><tbody>`+
+    rs.map(r=>`<tr><td>${r.k?`<b>${r.k})</b> `:""}${esc(r.t.length>90?r.t.slice(0,88)+"…":r.t)}</td>${r.c.map((c,i)=>`<td class="c${i===S.g?" cur":""}">${badge(c,true)}${parseCat(c).notes.length&&!parseCat(c).alt?`<div style="font-size:11px;color:var(--muted);white-space:normal;max-width:130px">${abbrify(parseCat(c).notes.join(" "))}</div>`:""}</td>`).join("")}</tr>`).join("")+
+    `</tbody></table>`;
+  // ƏTC references
+  if(sel){
+    const refs=EXTRA.R[`${a.n}-${sel.k||"_"}`]||[];
+    if(refs.length){
+      const sn={a:"a) qoşun növləri",b:"b) RM, İŞM, RYK, EMS, lazer, patogenlər",c:"c) hərbi uçot ixtisasları",ç:"ç) təhsil müəssisələri, hərbi liseylər"};
+      h+=`<div class="etc"><h4>ƏTC-də ${a.n}${sel.k?"-"+sel.k:""} üzrə əlavə tələblər <small style="font-weight:400;color:var(--muted)">(3 nömrəli cədvəl, kateqoriya A/B olduqda tətbiq edilir)</small></h4>`+
+      refs.map(r=>`<div class="er"><div class="lb"><b>${sn[r.t]||r.t}</b> · ${esc(r.l)} <span class="lnk" data-go="${r.r}">cədvəldə göstər →</span></div><div class="chips">${
+        r.v.length?r.v.map(([qs,v])=>{const k=/^YS\.?$/.test(v)?"ys":/FƏRDİ/.test(v)?"fd":"";return `<span class="chip ${k}" title="${esc(qs.map(q=>q+": "+((EXTRA.C[r.t]||{})[q]||"")).join("\n"))}"><b>${qs.join(", ")}</b>${esc(((EXTRA.C[r.t]||{})[qs[0]]||"").slice(0,60))}${((EXTRA.C[r.t]||{})[qs[0]]||"").length>60?"…":""} — <b>${esc(v)}</b></span>`}).join(""):`<span class="chip">məhdudiyyət göstərilməyib</span>`
+      }</div></div>`).join("")+`</div>`;
+    }
+  }
+  {
+    const txt=a.e.filter(p=>typeof p==="string").join(" ");
+    const L=[];
+    if(/1 nömrəli cədvəl|tənəffüs \(ağciyər\) çatışmazlığ/i.test(txt))L.push(["1","1 nömrəli cədvəl: tənəffüs çatışmazlığının dərəcələri"]);
+    if(/2 nömrəli cədvəl|oynaqlarda hərəkət/i.test(txt))L.push(["2","2 nömrəli cədvəl: oynaqlarda hərəkətin həcmi"]);
+    if(L.length)h+=`<div class="reflinks">${L.map(([v,t])=>`<button data-view="${v}">📋 ${t}</button>`).join("")}</div>`;
+  }
+  if(a.e.length){
+    const k=sel&&sel.k?sel.k:null;
+    const re=k?new RegExp(`[«“"]${k}[»”"]`):null;
+    h+=`<details class="exp" open><summary>Maddəyə izah (${a.e.filter(p=>typeof p==="string").length} abzas)</summary>`+
+      a.e.map(p=>typeof p!=="string"?`<table class="cmp" style="font-size:12px">${p.tbl.map(r=>`<tr>${r.map(c=>`<td class="c" style="width:auto">${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`:`<p class="${re&&re.test(p)?"hl":""}">${linkTables(hlText(p,S.q.trim()&&!/^\d/.test(S.q.trim())?S.q.trim():""))}</p>`).join("")+`</details>`;
+  }
+  el.innerHTML=h;
+}
+
+/* ---- render: sheet ---- */
+function renderSheet(){
+  S.sheet=S.sheet.filter(x=>{const a=DATA.find(d=>d.n===x.n);return a&&rows(a).some(r=>(r.k||"_")===x.k)&&x.g>=0&&x.g<3;});
+  const el=document.getElementById("sheet");
+  if(!S.sheet.length){
+    el.innerHTML=`<p style="color:var(--muted);font-size:13px;margin:4px 0">Bir neçə diaqnoz varsa, hər birini bəndi seçərək buraya əlavə edin — ümumi mənzərə aşağıda göstəriləcək.</p>`;
+  }else{
+    el.innerHTML=S.sheet.map((x,i)=>{
+      const a=DATA.find(d=>d.n===x.n);const r=rows(a).find(r=>(r.k||"_")===x.k);
+      return `<div class="row"><span><b>${x.n}${x.k!=="_"?"-"+x.k:""}</b> · ${esc((r.t).slice(0,60))}${r.t.length>60?"…":""}<br><small style="color:var(--muted)">${G[x.g]}</small></span>${badge(r.c[x.g],true)}<button class="x" data-i="${i}" title="Sil">×</button></div>`;
+    }).join("")+`<div style="margin-top:8px"><button class="btn ghost" id="clear" style="padding:5px 10px;font-size:12.5px">Siyahını təmizlə</button></div>`;
+  }
+  // total
+  const t=document.getElementById("total");
+  if(!S.sheet.length){t.innerHTML="";return;}
+  const ps=S.sheet.map(x=>{const a=DATA.find(d=>d.n===x.n);const r=rows(a).find(r=>(r.k||"_")===x.k);return parseCat(r.c[x.g]);});
+  const perm=ps.filter(p=>CAT[p.main]&&CAT[p.main].r>=0);
+  const worst=perm.reduce((w,p)=>!w||CAT[p.main].r>CAT[w.main].r?p:w,null);
+  const hasC=ps.some(p=>p.main==="Ç");
+  const fərdi=ps.some(p=>p.alt||/FƏRDİ/.test(p.raw));
+  const grafas=[...new Set(S.sheet.map(x=>x.g))];
+  let val="";
+  if(worst) val+=`<div class="val"><span class="badge" style="background:${catColor(worst.main)}">${worst.alt?worst.main+"/"+worst.alt:worst.main}</span><p>${worst.alt?"C və ya B (fərdi)":CAT[worst.main].t}</p></div>`;
+  if(hasC) val+=`<div class="val"><span class="badge" style="background:var(--Ç)">Ç</span><p>Müvəqqəti yararsızlıq diaqnozu var — ${worst?"müalicədən sonra əsas kateqoriya yuxarıdakı kimi qiymətləndirilir":"müalicədən sonra təkrar şəhadətləndirmə"}.</p></div>`;
+  t.innerHTML=`<div class="lbl">Ən ağır kateqoriya</div>${val}
+   ${grafas.length>1?`<small style="color:var(--D)">Diqqət: siyahıda fərqli qrafalar qarışıqdır.</small>`:""}
+   ${fərdi?`<small>Siyahıda fərdi qiymətləndirmə tələb edən bəndlər var.</small>`:""}
+   <small>Köməkçi göstəricidir: yekun ekspert rəyini hərbi-həkim komissiyası bütün diaqnozları birlikdə qiymətləndirərək çıxarır.</small>`;
+}
+function renderLegend(){
+  document.getElementById("legend").innerHTML=["A","B","C","Ç","D"].map(k=>`<div><span class="badge sm" style="background:${CAT[k].c}">${k}</span>${CAT[k].t}</div>`).join("");
+}
+function renderSeg(){document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",+b.dataset.g===S.g));}
+function renderAll(){renderSeg();renderList();renderDetail();renderSheet();writeHash();save();}
+
+/* ---- events ---- */
+document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.g=+b.dataset.g;renderAll();});
+const qi=document.getElementById("q");
+qi.addEventListener("input",()=>{
+  S.q=qi.value;
+  const m=S.q.trim().match(/^(\d{1,2})\s*[-.]?\s*([a-zçğə])\)?$/i)||S.q.trim().match(/^(\d{1,2})$/);
+  if(m){const a=DATA.find(d=>d.n===+m[1]);if(a){S.art=a;S.item=m[2]?m[2].toLowerCase():(a.i.length?null:"_");renderDetail();writeHash();}}
+  renderList();
+});
+qi.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){const f=document.querySelector("#list .art");if(f)f.click();}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&document.activeElement!==qi){e.preventDefault();qi.focus();qi.select();}
+  if(["1","2","3"].includes(e.key)&&e.altKey){S.g=+e.key-1;renderAll();}
+});
+document.getElementById("list").addEventListener("click",e=>{
+  const r=e.target.closest(".art");if(!r)return;
+  S.art=DATA.find(a=>a.n===+r.dataset.n);S.item=S.art.i.length?null:"_";
+  renderList();renderDetail();writeHash();
+  if(innerWidth<720)document.getElementById("detail").scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("detail").addEventListener("click",e=>{
+  const it=e.target.closest(".item");
+  if(it){S.item=it.dataset.k;renderDetail();writeHash();return;}
+  if(e.target.id==="add"){S.sheet.push({n:S.art.n,k:S.item,g:S.g});renderDetail();renderSheet();save();}
+  if(e.target.id==="copy"){
+    const btn=e.target,done=t=>{btn.textContent=t;setTimeout(()=>btn.textContent="Linki kopyala",1500)};
+    try{navigator.clipboard.writeText(location.href).then(()=>done("✓ Kopyalandı"),()=>done("Kopyalamaq mümkün olmadı"));}catch(err){done("Kopyalamaq mümkün olmadı");}
+  }
+});
+document.getElementById("sheet").addEventListener("click",e=>{
+  if(e.target.classList.contains("x")){S.sheet.splice(+e.target.dataset.i,1);renderDetail();renderSheet();save();}
+  if(e.target.id==="clear"){S.sheet=[];renderDetail();renderSheet();save();}
+});
+/* ---- appendix tables view ---- */
+/* ---- calculators ---- */
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null;};
+const f1=n=>n.toLocaleString("az",{minimumFractionDigits:1,maximumFractionDigits:1});
+const ART=(n,k)=>`<span class="lnk" data-art="${n}" data-b="${k||""}">${n}${k?"-"+k:""}</span>`;
+const CALC={};
+
+CALC.bki={title:"Bədən kütləsi indeksi (BKİ)",
+ src:`Əsasnamə: Xəstəliklər cədvəlinin ${ART(13)}-cü maddəsinin izahı (BKİ hədləri), ${ART(78)}-ci maddə (boy və çəki), ƏTC qeydləri, DSX antropometrik cədvəli.`,
+ form:`<label>Boy (sm)<input id="b_h" type="number" step="0.1" inputmode="decimal"></label>
+  <label>Çəki (kq)<input id="b_w" type="number" step="0.1" inputmode="decimal"></label>
+  <label>Yaş (il)<input id="b_a" type="number" inputmode="numeric"></label>`,
+ run(){
+  const h=num(document.getElementById("b_h").value),w=num(document.getElementById("b_w").value),a=num(document.getElementById("b_a").value);
+  if(!h||!w)return `<p style="color:var(--muted)">Boy və çəkini daxil edin.</p>`;
+  const bmi=w/((h/100)**2);
+  let cls=null,g=0,note="";
+  const T1=[[19.4,"zəif qidalanma",1],[22.9,"norma",0],[27.4,"yüksək qidalanma",1],[29.9,"I dərəcəli piylənmə",2],[34.9,"II dərəcəli piylənmə",2],[1e9,"III dərəcəli piylənmə",3]];
+  const T2=[[19.9,"zəif qidalanma",1],[25.9,"norma",0],[27.9,"yüksək qidalanma",1],[30.9,"I dərəcəli piylənmə",2],[35.9,"II dərəcəli piylənmə",2],[1e9,"III dərəcəli piylənmə",3]];
+  let T=null,grp="";
+  if(a!=null&&a<18){note="18 yaşa çatmamış şəxslər üçün qidalanma vəziyyəti uşaqların və yeniyetmələrin fiziki inkişaf standartları ilə qiymətləndirilir (13-cü maddənin izahı).";}
+  else if(a!=null&&a<=25){T=T1;grp="18–25 yaş";}
+  else {T=T2;grp=a==null?"26–45 yaş (yaş daxil edilməyib)":"26–45 yaş";if(a!=null&&a>45)note="Əsasnamədə 45 yaşdan yuxarı üçün ayrıca hədd verilməyib; 26–45 yaş hədləri göstərilir.";}
+  const r=Math.round(bmi*10)/10;
+  if(T){for(const [mx,c,gg] of T){if(r<=mx){cls=c;g=gg;break;}}}
+  const L=[];
+  if(cls==="zəif qidalanma"||cls==="II dərəcəli piylənmə")L.push(`${cls}: ${ART(13,"d")} bəndi (zəif qidalanma, II dərəcəli alimentar piylənmə).`);
+  if(cls==="I dərəcəli piylənmə")L.push(`I dərəcəli alimentar piylənmə: ${ART(13,"e")} bəndi.`);
+  if(cls==="III dərəcəli piylənmə")L.push(`III dərəcəli piylənmə: ${ART(13)}-cü maddənin izahına baxın — ağırlaşmalar (qlükozaya tolerantlığın pozulması, dislipidemiya, hipertoniya, bel çevrəsi) olduqda “a”/“b”, alimentar piylənmə III qrafa üzrə “c”; çağırışda ilk dəfə aşkar edildikdə “ç” (6 ay).`);
+  if(h<148||w<45)L.push(`Boy 148 sm-dən və (və ya) çəki 45 kq-dan azdır: ${ART(78,"a")} (C), ilkin qeydiyyatda / çağırışda ilk dəfə aşkar edildikdə ${ART(78,"b")} (I qrafa üzrə Ç) — endokrinoloq müayinəsi.`);
+  const under=cls==="zəif qidalanma"||w<45||r<18.5;
+  if(under&&h>=148&&h<=160)L.push(`Boy 148–160 sm: 6 aylıq müşahidədən sonra çəki ${w>=45?"≥ 45 kq olduğu üçün":"< 45 kq olduğu üçün"} ${ART(13,w>=45?"d":"c")} bəndi (13-cü maddənin izahı).`);
+  if(under&&h>160)L.push(`Boy 161 sm-dən yuxarı: 6 aylıq müşahidədən sonra BKİ ${r>=17.5?"≥ 17,5 olduğu üçün":"< 17,5 olduğu üçün"} ${ART(13,r>=17.5?"d":"c")} bəndi (13-cü maddənin izahı).`);
+  if(r<=19.0)L.push(`BKİ 19,0 və aşağıdır — ${ART(52)}, ${ART(53)}, ${ART(54)}, ${ART(75)}-ci maddələrdə “qidalanma zəifliyi” meyarı (BKİ 18,5–19,0 və az).`);
+  if(w>90)L.push(`Çəki 90 kq-dan artıqdır: hava-desant və desant-hücum hissələrində xidmətə yararsızdır (ƏTC “a”, qeyd 1); hava-desant təhsil müəssisələrinə daxil olanlar üçün də 90 kq hədd (ƏTC “ç”, qeyd 3).`);
+  if(a!=null&&a>=10&&a<=16){
+    const D={10:[126,31,35],11:[134,34,39],12:[137,37,45],13:[142,42,50],14:[150,47,56],15:[152,52,62],16:[155,57,69]}[Math.floor(a)];
+    if(D){const okH=h>=D[0],okW=w>=D[1]&&w<=D[2];L.push(`DSX Xüsusi Məktəbi (${Math.floor(a)} yaş): boy ≥ ${D[0]} sm — ${okH?"✓":"✗"}, çəki ${D[1]}–${D[2]} kq — ${okW?"✓":"✗"} (ƏTC “ç”, qeyd 4).`);}
+  }
+  return `<div class="out"><div><span class="big">${f1(r)}</span> kq/m²${cls?`<span class="cls g${g}">${cls}</span>`:""}</div>
+   <div style="font-size:13px;color:var(--muted);margin-top:4px">BKİ = çəki (kq) / boy (m)²${grp?` · hədlər: ${grp}`:""}</div>
+   ${note?`<p style="font-size:13.5px">${note}</p>`:""}
+   ${L.length?`<ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>
+   ${T?`<table class="res"><tr><th>Qiymət (${grp})</th><th>BKİ</th></tr>${T.map((t,i)=>`<tr${t[1]===cls?' style="background:#eef5f2;font-weight:600"':""}><td>${t[1]}</td><td>${i===0?"≤ "+f1(t[0]):i===T.length-1?"≥ "+f1(T[i-1][0]+0.1):f1(T[i-1][0]+0.1)+" – "+f1(t[0])}</td></tr>`).join("")}</table>`:""}`;
+ }};
+
+/* chewing efficiency (N.İ. Aqapov), article 51 */
+const UP=[17,16,15,14,13,12,11,21,22,23,24,25,26,27],LO=[47,46,45,44,43,42,41,31,32,33,34,35,36,37];
+const KOEF={7:5,6:6,5:4,4:4,3:3,2:1,1:2};
+const kf=t=>KOEF[t%10];
+const antag=t=>{const q=Math.floor(t/10),n=t%10;return ({1:4,2:3,3:2,4:1}[q])*10+n;};
+let MISS=new Set();
+CALC.dis={title:"Çeynəmə səmərəliliyi (N.İ. Aqapov üzrə)",
+ src:`Əsasnamə: ${ART(51)}-ci maddənin izahı — bütün dişlərin çeynəmə gücü 100%: mərkəzi kəsici 2%, yan kəsici 1%, köpək dişi 3%, premolyarlar 4%, birinci azı dişi 6%, ikinci azı dişi 5%.`,
+ form:`<div style="width:100%;font-size:13px;color:#475467">Olmayan (çeynəmədə iştirak etməyən) dişlərin üzərinə klikləyin:</div>
+  <div id="teeth"></div>
+  <label>Dişləm anomaliyası<select id="d_an"><option value="0">yoxdur / qiymətləndirilmir</option><option value="1">I dərəcə (≤ 5 mm)</option><option value="2">II dərəcə (5–10 mm)</option><option value="3">III dərəcə (> 10 mm)</option></select></label>
+  <label style="flex-direction:row;align-items:center;gap:6px;margin-top:18px"><input id="d_ant" type="checkbox" style="width:auto"> antaqonisti olmayan dişi də itirilmiş say</label>
+  <button class="btn ghost" id="d_clr" type="button" style="align-self:flex-end">Təmizlə</button>`,
+ init(){
+  const box=document.getElementById("teeth");
+  const row=a=>a.map((t,i)=>(i===7?`<div class="tgap"></div>`:"")+`<div class="tooth" data-t="${t}">${t}<small>${kf(t)}%</small></div>`).join("");
+  box.innerHTML=`<div class="teeth">${row(UP)}</div><div class="teeth">${row(LO)}</div>`;
+  box.addEventListener("click",e=>{const d=e.target.closest(".tooth");if(!d)return;const t=+d.dataset.t;MISS.has(t)?MISS.delete(t):MISS.add(t);runCalc();});
+  document.getElementById("d_clr").addEventListener("click",()=>{MISS.clear();runCalc();});
+ },
+ run(){
+  const ant=document.getElementById("d_ant").checked;
+  const lost=new Set(MISS);
+  if(ant)[...UP,...LO].forEach(t=>{if(!MISS.has(t)&&MISS.has(antag(t)))lost.add(t);});
+  document.querySelectorAll(".tooth").forEach(d=>{const t=+d.dataset.t;d.classList.toggle("off",MISS.has(t));d.classList.toggle("na",!MISS.has(t)&&lost.has(t));});
+  const sum=[...lost].reduce((s,t)=>s+kf(t),0),eff=100-sum;
+  const an=+document.getElementById("d_an").value;
+  const L=[];
+  if(an===1)L.push(`I dərəcəli dişləm anomaliyası (≤ 5 mm) ${ART(51)}-ci maddənin tətbiqi üçün əsas deyil.`);
+  if(an===2)L.push(eff<60?`II dərəcəli dişləm anomaliyası + çeynəmə səmərəliliyi 60%-dən az → ${ART(51,"b")} bəndi.`:`II dərəcəli dişləm anomaliyası + çeynəmə səmərəliliyi 60% və daha çox → ${ART(51,"ç")} bəndi.`);
+  if(an===3)L.push(`III dərəcəli dişləm anomaliyası (> 10 mm) çeynəmə səmərəliliyindən asılı olmayaraq → ${ART(51,"b")} bəndi.`);
+  if(!an)L.push(`Çeynəmə səmərəliliyinin 60%-dən az olması ${ART(51,"b")} bəndinin meyarlarından biridir (II dərəcəli dişləm anomaliyası ilə birlikdə).`);
+  if(ant)L.push(`Sarı ilə göstərilən dişlərin antaqonisti yoxdur və itirilmiş sayılıb. Bu qayda Aqapov üsulundandır, Əsasnamənin mətnində ayrıca göstərilməyib.`);
+  const g=eff>=80?0:eff>=60?1:eff>=40?2:3;
+  return `<div class="out"><div><span class="big">${eff}%</span> çeynəmə səmərəliliyi<span class="cls g${g}">itki: ${sum}%</span></div>
+   <div style="font-size:13px;color:var(--muted);margin-top:4px">Olmayan dişlər: ${MISS.size?[...MISS].sort((a,b)=>a-b).join(", "):"—"}</div>
+   <ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+ }};
+
+/* respiratory insufficiency, table 1 */
+const DEG=["norma","I dərəcə (cüzi)","II dərəcə (mülayim)","III dərəcə (mühüm)"];
+CALC.ten={title:"Tənəffüs (ağciyər) çatışmazlığının dərəcəsi",
+ src:`Əsasnamə: <span class="lnk" data-view="1">1 nömrəli cədvəl</span> — instrumental və kliniki göstəricilər. Doldurulmayan sahələr nəzərə alınmır.`,
+ form:`<label>SpO₂ (%)<input id="t_sp" type="number" step="0.1"></label>
+  <label>AHH, normaya nisbətən (%)<input id="t_ahh" type="number" step="0.1"></label>
+  <label>AMV, normaya nisbətən (%)<input id="t_amv" type="number" step="0.1"></label>
+  <label>GNH1, normaya nisbətən (%)<input id="t_gnh" type="number" step="0.1"></label>
+  <label>Tiffno indeksi GNH1/AHH (%)<input id="t_tif" type="number" step="0.1"></label>
+  <label>Sakit halda tənəffüs tezliyi (1 dəq)<input id="t_rr" type="number"></label>
+  <div style="width:100%;font-size:12.5px;color:var(--muted)">Tiffno indeksini hesablamaq üçün (litrlə):</div>
+  <label>GNH1 (l)<input id="t_gl" type="number" step="0.01"></label>
+  <label>AHH (l)<input id="t_al" type="number" step="0.01"></label>`,
+ run(){
+  const v=id=>num(document.getElementById(id).value);
+  let tif=v("t_tif");const gl=v("t_gl"),al=v("t_al");let tifCalc=null;
+  if(gl&&al){tifCalc=gl/al*100;if(tif==null)tif=tifCalc;}
+  const rows=[];
+  const add=(name,val,deg,rng)=>{if(val!=null)rows.push([name,val,deg,rng]);};
+  const sp=v("t_sp");add("SpO₂, %",sp,sp>=95?0:sp>=90?1:sp>=75?2:3,"≥95 · 94–90 · 89–75 · <75");
+  const ahh=v("t_ahh");add("AHH, %",ahh,ahh>=85?0:ahh>=70?1:ahh>=50?2:3,"≥85 · 84–70 · 69–50 · <50");
+  const amv=v("t_amv");add("AMV, %",amv,amv>=75?0:amv>=55?1:amv>=35?2:3,"≥75 · 74–55 · 54–35 · <35");
+  const gnh=v("t_gnh");add("GNH1, %",gnh,gnh>=75?0:gnh>=55?1:gnh>=35?2:3,"≥75 · 74–55 · 54–35 · <35");
+  if(tif!=null)add("Tiffno (GNH1/AHH), %",Math.round(tif*10)/10,tif>70?0:tif>=55?1:tif>=40?2:3,">70 · 70–55 · 54–40 · <40");
+  const rr=v("t_rr");add("Tənəffüs tezliyi, 1 dəq",rr,rr<=20?0:rr<=28?2:3,"≤20 (norma / I) · 21–28 · ≥29");
+  if(!rows.length)return `<p style="color:var(--muted)">Ən azı bir göstərici daxil edin.</p>`;
+  const mx=Math.max(...rows.map(r=>r[2]));
+  return `<div class="out"><div><span class="big" style="font-size:24px">${DEG[mx]}</span><span class="cls g${mx}">ən ağır göstəriciyə görə</span></div>
+   <table class="res"><tr><th>Göstərici</th><th>Qiymət</th><th>Dərəcə</th><th>Hədlər (norma · I · II · III)</th></tr>
+   ${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="cls g${r[2]}" style="margin:0">${DEG[r[2]]}</span></td><td style="font-size:12px;color:var(--muted)">${r[3]}</td></tr>`).join("")}</table>
+   ${tifCalc!=null?`<p style="font-size:13px">Tiffno = ${gl} / ${al} × 100 = <b>${f1(tifCalc)}%</b></p>`:""}
+   <p style="font-size:13px;color:#475467">Yekun dərəcə kliniki göstəricilərlə (təngnəfəslik, sianoz, nəbz) birlikdə müəyyən edilir — 1 nömrəli cədvələ baxın.</p></div>`;
+ }};
+
+/* joints, table 2 */
+const JT=[["Bazu, çiyin qurşağı ilə",[["bükmə",180,115,100,80],["açma",40,30,20,15],["uzaqlaşdırma",180,115,100,80]]],
+ ["Dirsək",[["bükmə",40,80,90,100],["açma",180,150,140,120],["içəriyə hərlənmə",180,135,90,60],["bayıra hərlənmə",180,135,90,60]]],
+ ["Əl",[["bükmə",75,35,"20–25",15],["açma",65,30,"20–25",15],["radial uzaqlaşdırma",20,10,5,"2–3"],["ulnar uzaqlaşdırma",40,25,15,10]]],
+ ["Bud-çanaq",[["bükmə",75,100,110,120],["açma",180,170,160,150],["uzaqlaşdırma",50,25,20,15]]],
+ ["Diz",[["bükmə",40,60,90,110],["açma",180,175,170,160]]],
+ ["Aşıq-baldır",[["ayaqaltı bükmə",130,120,110,100],["ayaqarxası bükmə (açma)",70,75,80,85]]]];
+CALC.oyn={title:"Oynaqlarda hərəkətin məhdudlaşması",
+ src:`Əsasnamə: <span class="lnk" data-view="2">2 nömrəli cədvəl</span> (dərəcə ilə). Ölçülmüş bucaq cədvəldəki hədlərlə müqayisə edilir.`,
+ form:`<label>Oynaq və hərəkət<select id="o_m">${JT.map(([j,ms],ji)=>`<optgroup label="${j}">${ms.map((m,mi)=>`<option value="${ji}.${mi}">${j} — ${m[0]}</option>`).join("")}</optgroup>`).join("")}</select></label>
+  <label>Ölçülmüş bucaq (°)<input id="o_v" type="number"></label>`,
+ run(){
+  const [ji,mi]=document.getElementById("o_m").value.split(".").map(Number);
+  const m=JT[ji][1][mi];const val=num(document.getElementById("o_v").value);
+  const nrm=m[1];const dec=num(String(m[2]))<nrm;
+  const th=m.slice(2).map(x=>{const ns=String(x).split(/[–-]/).map(Number);return dec?Math.max(...ns):Math.min(...ns);});
+  const tbl=`<table class="res"><tr><th>Norma</th><th>cüzi</th><th>mülayim</th><th>mühüm</th></tr><tr><td>${nrm}°</td>${m.slice(2).map(x=>`<td>${x}°</td>`).join("")}</tr></table>`;
+  if(val==null)return `<div class="out"><b>${JT[ji][0]} — ${m[0]}</b>${tbl}</div>`;
+  const worse=(a,b)=>dec?a<=b:a>=b;
+  let lvl,g;
+  if(worse(val,th[2])){lvl="mühüm məhdudlaşma";g=3;}
+  else if(worse(val,th[1])){lvl="mülayim məhdudlaşma";g=2;}
+  else if(worse(val,th[0])){lvl="cüzi məhdudlaşma";g=1;}
+  else if(dec?val<nrm:val>nrm){lvl="normadan az, cüzi həddə çatmır";g=0;}
+  else {lvl="norma";g=0;}
+  return `<div class="out"><div><span class="big">${val}°</span><span class="cls g${g}">${lvl}</span></div>
+   <div style="font-size:13px;color:var(--muted);margin-top:4px">${JT[ji][0]} — ${m[0]}</div>${tbl}
+   <p style="font-size:13px;color:#475467">Aralıq qiymətlər daha yaxın olan ağır həddə aid edilir. Funksiyanın pozulma dərəcəsi müvafiq maddədə (məs. ${ART(58)}, ${ART(74)}) kompleks qiymətləndirilir.</p></div>`;
+ }};
+
+CALC.men={title:"Mentzer indeksi",gen:true,
+ src:"Ümumi klinik düstur — Əsasnamədə nəzərdə tutulmayıb. Mikrositar anemiyada dəmir çatışmazlığı ilə talassemiya daşıyıcılığını ilkin ayırd etmək üçün istifadə olunur.",
+ form:`<label>MCV (fL)<input id="m_mcv" type="number" step="0.1"></label>
+  <label>Eritrositlər, RBC (×10¹²/l)<input id="m_rbc" type="number" step="0.01"></label>`,
+ run(){
+  const mcv=num(document.getElementById("m_mcv").value),rbc=num(document.getElementById("m_rbc").value);
+  if(!mcv||!rbc)return `<p style="color:var(--muted)">MCV və RBC daxil edin.</p>`;
+  const i=mcv/rbc,r=Math.round(i*10)/10;
+  const [t,g]=r<13?["talassemiya daşıyıcılığı ehtimalı",2]:r>13?["dəmir çatışmazlığı anemiyası ehtimalı",1]:["qeyri-müəyyən (sərhəd)",1];
+  return `<div class="out"><div><span class="big">${f1(r)}</span><span class="cls g${g}">${t}</span></div>
+   <div style="font-size:13px;color:var(--muted);margin-top:4px">Mentzer = MCV / RBC · &lt; 13 — talassemiya ehtimalı, &gt; 13 — dəmir çatışmazlığı ehtimalı</div>
+   <p style="font-size:13px;color:#475467">Skrininq göstəricisidir; diaqnoz ferritin, HbA₂ elektroforezi və s. ilə təsdiqlənir. Qan xəstəlikləri: ${ART(11)}-ci maddə.</p></div>`;
+ }};
+
+CALC.pin={title:"Pinye indeksi (bədən quruluşunun möhkəmliyi)",gen:true,
+ src:"Ümumi antropometrik düstur — Əsasnamədə nəzərdə tutulmayıb.",
+ form:`<label>Boy (sm)<input id="p_h" type="number" step="0.1"></label>
+  <label>Çəki (kq)<input id="p_w" type="number" step="0.1"></label>
+  <label>Döş qəfəsinin çevrəsi, nəfəsvermədə (sm)<input id="p_c" type="number" step="0.1"></label>`,
+ run(){
+  const h=num(document.getElementById("p_h").value),w=num(document.getElementById("p_w").value),c=num(document.getElementById("p_c").value);
+  if(!h||!w||!c)return `<p style="color:var(--muted)">Boy, çəki və döş qəfəsinin çevrəsini daxil edin.</p>`;
+  const p=Math.round((h-(w+c))*10)/10;
+  const [cls,g]=p<10?["çox möhkəm",0]:p<=15?["möhkəm",0]:p<=20?["yaxşı",0]:p<=25?["orta",1]:p<=30?["zəif",2]:p<=35?["çox zəif",3]:["pis",3];
+  return `<div class="out"><div><span class="big">${f1(p)}</span><span class="cls g${g}">${cls}</span></div>
+   <div style="font-size:13px;color:var(--muted);margin-top:4px">Pinye = boy − (çəki + döş qəfəsinin çevrəsi)</div>
+   <table class="res"><tr><th>İndeks</th><th>Bədən quruluşu</th></tr><tr><td>&lt; 10</td><td>çox möhkəm</td></tr><tr><td>10–15</td><td>möhkəm</td></tr><tr><td>16–20</td><td>yaxşı</td></tr><tr><td>21–25</td><td>orta</td></tr><tr><td>26–30</td><td>zəif</td></tr><tr><td>31–35</td><td>çox zəif</td></tr><tr><td>&gt; 35</td><td>pis</td></tr></table></div>`;
+ }};
+
+let CUR=null;
+function runCalc(){if(!CUR)return;const o=document.getElementById("calcout");if(o)o.innerHTML=CALC[CUR].run();}
+function showCalc(id){
+  CUR=id;const c=CALC[id],el=document.getElementById("calcview");
+  el.innerHTML=`<div class="calc"><div class="dsec">Hesablama</div><h2>${c.title}</h2>
+   <div class="src${c.gen?" gen":""}">${c.gen?"⚠ ":""}${c.src}</div>
+   <div class="form" id="calcform">${c.form}</div><div id="calcout"></div></div>`;
+  if(c.init)c.init();
+  el.querySelectorAll("#calcform input,#calcform select").forEach(i=>i.addEventListener("input",runCalc));
+  runCalc();
+}
+
+function linkTables(html){return html.replace(/([123]) nömrəli cədvəl/g,(m,n)=>`<span class="lnk" data-view="${n}">${m}</span>`);}
+let VIEW="x";
+function showView(v,go){
+  VIEW=v;
+  document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.getElementById("side").classList.remove("open");
+  const dv=document.getElementById("docview"),mv=document.getElementById("mainview"),cv=document.getElementById("calcview");
+  dv.hidden=mv.hidden=cv.hidden=true;
+  if(v==="x"){mv.hidden=false;return;}
+  if(v.startsWith("c:")){cv.hidden=false;showCalc(v.slice(2));window.scrollTo(0,0);return;}
+  const [tid,sub]=v.split(":");
+  dv.hidden=false;
+  const T=EXTRA.T.find(t=>String(t.id)===tid);
+  dv.innerHTML=`<div class="dsec">${tid} nömrəli cədvəl</div><h2>${esc(T.title)}</h2>
+    <div class="tool"><input id="tq" type="search" placeholder="Cədvəldə axtar (məs. 45 c, YS, katarakta)…"><span id="tcount" style="font-size:12.5px;color:var(--muted)"></span></div>
+    <div id="tbody">${T.html}</div>`;
+  dv.querySelector("#tq").addEventListener("input",e=>tableSearch(e.target.value));
+  if(go){
+    const tr=dv.querySelector(`tr[data-r="${go}"]`);
+    if(tr){
+      const wrap=tr.closest(".tw");
+      wrap.scrollIntoView({block:"start"});
+      wrap.scrollTop=tr.offsetTop-60;
+      tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2300);
+    }
+  }else if(sub){
+    const t=document.getElementById("sub-"+sub);
+    if(t&&t.nextElementSibling)t.nextElementSibling.scrollIntoView({block:"start"});
+  }else window.scrollTo(0,0);
+}
+function tableSearch(q){
+  const root=document.getElementById("tbody");
+  root.querySelectorAll("mark").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+  root.normalize();
+  const cnt=document.getElementById("tcount");
+  q=q.trim(); if(!q){cnt.textContent="";return;}
+  const fq=fold(q);let n=0,first=null;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+    const t=node.textContent,f=fold(t);
+    if(f.length!==t.length)return;
+    let i=f.indexOf(fq);if(i<0)return;
+    const frag=document.createDocumentFragment();let pos=0;
+    while(i>=0){frag.append(t.slice(pos,i));const m=document.createElement("mark");m.textContent=t.slice(i,i+q.length);frag.append(m);if(!first)first=m;n++;pos=i+q.length;i=f.indexOf(fq,pos);}
+    frag.append(t.slice(pos));node.replaceWith(frag);
+  });
+  cnt.textContent=n?`${n} uyğunluq`:"tapılmadı";
+  if(first){const w=first.closest(".tw");if(w){w.scrollIntoView({block:"nearest"});const td=first.closest("td");w.scrollTop=td.offsetTop-60;w.scrollLeft=Math.max(0,td.offsetLeft-120);}else first.scrollIntoView({block:"center"});}
+}
+document.getElementById("side").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showView(b.dataset.v);});
+document.getElementById("menuBtn").addEventListener("click",e=>{e.stopPropagation();document.getElementById("side").classList.toggle("open");});
+document.addEventListener("click",e=>{const sd=document.getElementById("side");if(sd.classList.contains("open")&&!e.target.closest("#side"))sd.classList.remove("open");},true);
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){showView("3",g.dataset.go);return;}
+  const v=e.target.closest("[data-view]");if(v){showView(v.dataset.view);return;}
+  const ar=e.target.closest("[data-art]");if(ar){const a=DATA.find(d=>d.n===+ar.dataset.art);if(a){S.art=a;S.item=ar.dataset.b||(a.i.length?null:"_");renderList._scrolled=false;showView("x");renderList();renderDetail();writeHash();}}
+});
+readHash();renderLegend();renderAll();
+</script>
+</body>
+</html>
