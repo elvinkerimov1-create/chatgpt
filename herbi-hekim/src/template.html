@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hərbi-həkim ekspertizası — Xəstəliklər cədvəli</title>
+<meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hərbi-həkim">
 <style>
 :root{
   --bg:#f4f5f7;--panel:#fff;--ink:#1c2230;--muted:#667085;--line:#e3e6eb;--accent:#2f5d50;
@@ -34,6 +41,8 @@ aside#side button:hover{background:rgba(255,255,255,.07)}
 aside#side button.on{background:rgba(255,255,255,.12);border-left-color:#8fd3b8;color:#fff;font-weight:600}
 aside#side .author{margin-top:auto;padding:14px 16px;font-size:12px;color:#b9cfc7;border-top:1px solid rgba(255,255,255,.12);line-height:1.45}
 aside#side .author b{color:#fff;font-weight:600}
+#shareBtn{order:3;margin-left:auto;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer}#shareBtn:hover{background:rgba(255,255,255,.18)}
+.shbox{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99;background:#1c2230;color:#fff;border-radius:10px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.25);width:min(560px,calc(100% - 24px));font-size:14px}.shbox input{width:100%;margin-top:6px;padding:8px;border-radius:6px;border:0;font-size:15px}.shbox button{float:right;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
 #menuBtn{display:none;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:8px;padding:6px 10px;font-size:16px}
 .calc{max-width:880px}
 .calc h2{margin:0 0 4px;font-size:19px}
@@ -189,6 +198,7 @@ table.dt mark{background:#fde68a}
 .wopts button:hover{border-color:var(--accent)}
 .wopts button.sel{border-color:var(--accent);background:#e8f1ee;box-shadow:0 0 0 2px rgba(47,93,80,.2)}
 @keyframes fl{0%,40%{background:#fde68a}100%{}}
+@media (max-width:760px){header{position:relative}#shareBtn{position:absolute;right:10px;top:10px;padding:5px 10px;font-size:13px}header h1{padding-right:70px}}
 @media (max-width:1280px){
   main{grid-template-columns:280px 1fr;height:auto}
   .col.sheetcol{grid-column:1/-1}
@@ -221,6 +231,7 @@ table.dt mark{background:#fde68a}
   <button id="menuBtn" aria-label="Menyu">☰</button>
   <h1>Hərbi-həkim ekspertizası — Xəstəliklər cədvəli
     <small>Nazirlər Kabinetinin 29.02.2008-ci il tarixli 59 nömrəli qərarı (23.10.2026-cı il tarixli 354 nömrəli qərara qədər dəyişikliklər daxil)</small></h1>
+  <button id="shareBtn" aria-label="Paylaş">Paylaş</button>
   <div class="seg" id="seg">
     <button data-g="0"><b>I qrafa</b><span>ilkin qeydiyyat, çağırış</span></button>
     <button data-g="1"><b>II qrafa</b><span>müddətli hərbi qulluqçular</span></button>
@@ -349,14 +360,34 @@ function save(){try{localStorage.setItem("hhe-state-2026",JSON.stringify({g:S.g,
 function readHash(){
   let h;try{h=new URLSearchParams(location.hash.slice(1));}catch(e){return;}
   if(h.has("q")){const g=+h.get("q")-1;if(g>=0&&g<3)S.g=g;}
+  if(h.has("v"))START_VIEW=h.get("v");
   if(h.has("m")){const n=+h.get("m");S.art=DATA.find(a=>a.n===n)||null;}
   S.item=h.get("b")||null;
 }
-function writeHash(){
+function hashStr(){
   const h=new URLSearchParams();h.set("q",S.g+1);
-  if(S.art)h.set("m",S.art.n);
-  if(S.item)h.set("b",S.item);
-  try{history.replaceState(null,"","#"+h.toString());}catch(e){/* sandbox: URL dəyişdirilə bilmir */}
+  if(VIEW&&VIEW!=="x")h.set("v",VIEW);
+  else{if(S.art)h.set("m",S.art.n);if(S.item)h.set("b",S.item);}
+  return "#"+h.toString().replace(/%3A/gi,":");
+}
+function writeHash(){
+  try{history.replaceState(null,"",hashStr());}catch(e){/* sandbox: URL dəyişdirilə bilmir */}
+}
+/* ---- paylaşma: həmişə saytın ünvanı ilə ---- */
+const SITE="https://elvinkerimov1-create.github.io/herbi-hekim/";
+function shareLink(btn,title){
+  const url=SITE+hashStr(),lbl=btn.textContent,done=t=>{btn.textContent=t;setTimeout(()=>btn.textContent=lbl,1800)};
+  const box=()=>{document.querySelectorAll(".shbox").forEach(x=>x.remove());const d=document.createElement("div");d.className="shbox";
+    d.innerHTML=`<button aria-label="Bağla">×</button>Linki kopyalayın:<input readonly>`;d.querySelector("input").value=url;
+    d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const i=d.querySelector("input");i.focus();i.select();};
+  const copy=()=>{try{navigator.clipboard.writeText(url).then(()=>done("✓ Link kopyalandı"),box);}catch(err){box();}};
+  try{if(navigator.share&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){navigator.share({title:title+" — Hərbi-həkim ekspertizası",url}).catch(err=>{if(err&&err.name!=="AbortError")copy();});return;}}catch(err){}
+  copy();
+}
+function viewTitle(){
+  if(!VIEW||VIEW==="x")return S.art?`${S.art.n}-ci maddə — ${G[S.g]}`:"Xəstəliklər cədvəli";
+  const b=document.querySelector(`#side button[data-v="${VIEW.split(":")[0]==="ch"?"ch":VIEW}"]`);
+  return b?b.textContent.replace(/^[^A-Za-zƏəİıÖöÜüÇçŞşĞğ0-9]+/,"").trim():"Hərbi-həkim ekspertizası";
 }
 
 /* ---- render: list ---- */
@@ -425,7 +456,7 @@ function renderDetail(){
       </div>
       <div class="acts">
         <button class="btn" id="add" ${inSheet||p.main==="—"||p.main==="?"?"disabled":""}>${inSheet?"✓ Siyahıdadır":"+ Diaqnozlar siyahısına əlavə et"}</button>
-        <button class="btn ghost" id="copy">Linki kopyala</button>
+        <button class="btn ghost" id="copy">Bu maddəni paylaş</button>
       </div>
     </div>`;
   }
@@ -522,8 +553,7 @@ document.getElementById("detail").addEventListener("click",e=>{
   if(it){S.item=it.dataset.k;renderDetail();writeHash();return;}
   if(e.target.id==="add"){S.sheet.push({n:S.art.n,k:S.item,g:S.g});renderDetail();renderSheet();save();}
   if(e.target.id==="copy"){
-    const btn=e.target,done=t=>{btn.textContent=t;setTimeout(()=>btn.textContent="Linki kopyala",1500)};
-    try{navigator.clipboard.writeText(location.href).then(()=>done("✓ Kopyalandı"),()=>done("Kopyalamaq mümkün olmadı"));}catch(err){done("Kopyalamaq mümkün olmadı");}
+    shareLink(e.target,`${S.art.n}-ci maddə${S.item&&S.item!=="_"?" «"+S.item+"» bəndi":""} — ${G[S.g]}`);
   }
 });
 document.getElementById("sheet").addEventListener("click",e=>{
@@ -919,8 +949,9 @@ function showCalc(id){
 }
 
 function linkTables(html){return html.replace(/([123]) nömrəli cədvəl/g,(m,n)=>`<span class="lnk" data-view="${n}">${m}</span>`);}
-let VIEW="x";
-function showView(v,go){
+var VIEW="x";
+function showView(v,go){_showView(v,go);writeHash();}
+function _showView(v,go){
   VIEW=v;
   document.querySelectorAll("#side button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   document.getElementById("side").classList.remove("open");
@@ -981,7 +1012,11 @@ document.addEventListener("click",e=>{
   const v=e.target.closest("[data-view]");if(v){showView(v.dataset.view);return;}
   const ar=e.target.closest("[data-art]");if(ar){const a=DATA.find(d=>d.n===+ar.dataset.art);if(a){S.art=a;S.item=ar.dataset.b||(a.i.length?null:"_");renderList._scrolled=false;showView("x");renderList();renderDetail();writeHash();}}
 });
+var START_VIEW=null;
 readHash();renderLegend();renderAll();
+if(START_VIEW){try{showView(START_VIEW);}catch(e){showView("x");}}
+document.getElementById("shareBtn").addEventListener("click",e=>shareLink(e.currentTarget,viewTitle()));
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
 </script>
 </body>
 </html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.icon{width:512px;height:512px;background:#2f5d50;display:grid;place-items:center;position:relative}
+.icon.r{border-radius:0}
+.shield{width:300px;height:340px}
+.og{width:1200px;height:630px;background:#2f5d50;color:#fff;display:grid;grid-template-columns:1fr 330px;align-items:center;padding:0 70px;box-sizing:border-box;gap:40px}
+.og h1{font-size:62px;line-height:1.05;margin:0 0 18px;font-weight:800;letter-spacing:-.5px}
+.og p{font-size:27px;line-height:1.35;margin:0 0 26px;color:#dbe7e2}
+.og .ks{display:flex;gap:10px}.og .k{width:58px;height:58px;border-radius:10px;display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.25)}
+.og .by{margin-top:30px;font-size:22px;color:#b9cfc6}
+</style></head><body>
+<template id="sh"><svg class="shield" viewBox="0 0 300 340"><path d="M150 10 L280 55 V160 C280 245 220 300 150 330 C80 300 20 245 20 160 V55 Z" fill="#fff"/><rect x="125" y="95" width="50" height="150" rx="6" fill="#2f5d50"/><rect x="75" y="145" width="150" height="50" rx="6" fill="#2f5d50"/></svg></template>
+<div id="i512" class="icon"></div>
+<div id="imask" class="icon"><div style="transform:scale(.72)"></div></div>
+<div id="og" class="og"><div><h1>Hərbi-həkim ekspertizası</h1><p>Xəstəliklər cədvəli: 78 maddə üzrə I, II, III qrafalara görə yararlılıq kateqoriyaları, fəsillər və cədvəllər</p>
+<div class="ks"><div class="k" style="background:#1f8a4c">A</div><div class="k" style="background:#4f9a2f">B</div><div class="k" style="background:#d97706">C</div><div class="k" style="background:#2563eb">Ç</div><div class="k" style="background:#c62828">D</div></div>
+<div class="by">Hazırladı: tibb xidməti leytenantı Elvin Kərimov</div></div><div id="ogs" style="display:grid;place-items:center"></div></div>
+<script>const t=document.getElementById("sh").innerHTML;i512.innerHTML=t;imask.firstChild.innerHTML=t;ogs.innerHTML=t;</script>
+</body></html>

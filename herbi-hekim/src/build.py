@@ -37,6 +37,24 @@ loader=f'''<!DOCTYPE html>
 <html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hərbi-həkim ekspertizası — Xəstəliklər cədvəli</title>
 <meta name="author" content="Tibb xidməti leytenantı Elvin Kərimov">
+<meta name="description" content="78 maddə üzrə I, II, III qrafalara görə yararlılıq kateqoriyaları, Əsasnamənin fəsilləri, 1–3 nömrəli cədvəllər, sual-cavab və hesablamalar.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="az_AZ">
+<meta property="og:site_name" content="Hərbi-həkim ekspertizası">
+<meta property="og:title" content="Hərbi-həkim ekspertizası — Xəstəliklər cədvəli">
+<meta property="og:description" content="78 maddə üzrə I, II, III qrafalara görə yararlılıq kateqoriyaları, fəsillər, cədvəllər, sual-cavab və hesablamalar.">
+<meta property="og:url" content="https://elvinkerimov1-create.github.io/herbi-hekim/">
+<meta property="og:image" content="https://elvinkerimov1-create.github.io/herbi-hekim/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hərbi-həkim">
 <meta name="claude:search" content="Azərbaycan Respublikasının hərbi-həkim ekspertizası haqqında Əsasnaməsinə əsaslanan sorğu tətbiqi: xəstəliklər cədvəlinin 78 maddəsi üzrə I, II, III qrafalara görə yararlılıq kateqoriyaları, fəsillər, əlavə cədvəllər, axtarış, sual-cavab və bədən kütləsi indeksi kimi hesablamalar. Yan menyulu, yaşıl başlıqlı sorğu kitabçası.">
 <script>document.documentElement.className="js";</script>
 <style>body{{margin:0;background:#f4f5f7}}html.js body{{font:15px system-ui,sans-serif;color:#1c2230;display:grid;place-items:center;min-height:100vh;text-align:center;padding:16px;box-sizing:border-box}}html.js.fb body{{display:block}}#l{{max-width:440px;line-height:1.5;margin:0 auto}}#l b{{display:block;font-size:17px;margin-bottom:8px}}#l small{{color:#667}}html:not(.js) #l,html.js #st{{display:none}}html.js.fb #st{{display:block}}
@@ -79,3 +97,11 @@ if(typeof DecompressionStream!=="undefined"&&typeof Response!=="undefined"){{try
 </script></body></html>'''
 open(W+'../index.html','w').write(loader)
 print(len(app),len(loader),H)
+
+# saytın əlavə faylları (ikonlar, manifest, offline) index.html-in yanına
+import shutil,glob
+for dst in [W+'../', '/home/user/herbi-hekim/']:
+    if os.path.isdir(dst):
+        for f in glob.glob(W+'site/*'):
+            if not f.endswith('art.html'): shutil.copy(f, dst)
+        if dst != W+'../': shutil.copy(W+'../index.html', dst)
