@@ -1,5 +1,6 @@
 import json,gzip,base64,sys
-import os
+import os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 W=os.path.dirname(os.path.abspath(__file__))+'/'
 s=open(W+'template.html').read()
 x=json.load(open(W+'extra.json'))
@@ -29,20 +30,27 @@ def cyrb53(st,seed=0):
     h2^=((h1^(h1>>13))*3266489909)&0xffffffff
     return 4294967296*(2097151&h2)+(h1&0xffffffff)
 H=cyrb53(P)
+import static
+ST=static.build(os.environ.get('LINK','https://claude.ai/artifact/29VPYUaPVL9z2avhhaXDAN'))
+CSS2=static.CSS
 loader=f'''<!DOCTYPE html>
 <html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hərbi-həkim ekspertizası — Xəstəliklər cədvəli</title>
 <meta name="author" content="Tibb xidməti leytenantı Elvin Kərimov">
-<style>body{{font:15px system-ui,sans-serif;color:#1c2230;background:#f4f5f7;margin:0;display:grid;place-items:center;min-height:100vh;text-align:center;padding:16px;box-sizing:border-box}}#l{{max-width:440px;line-height:1.5}}#l b{{display:block;font-size:17px;margin-bottom:8px}}#l small{{color:#667}}</style>
-</head><body><div id="l"><b>Fayl önizləmə rejimində açılıb və burada işləmir.</b>Faylı brauzerdə açın: <br>iPhone — «Paylaş» → Chrome / «Fayllarda saxla», sonra brauzerlə açın.<br>Android — «Brauzerlə aç» (Chrome).<br><br><small>Hazırladı: tibb xidməti leytenantı Elvin Kərimov</small></div>
+<meta name="claude:search" content="Azərbaycan Respublikasının hərbi-həkim ekspertizası haqqında Əsasnaməsinə əsaslanan sorğu tətbiqi: xəstəliklər cədvəlinin 78 maddəsi üzrə I, II, III qrafalara görə yararlılıq kateqoriyaları, fəsillər, əlavə cədvəllər, axtarış, sual-cavab və bədən kütləsi indeksi kimi hesablamalar. Yan menyulu, yaşıl başlıqlı sorğu kitabçası.">
+<script>document.documentElement.className="js";</script>
+<style>body{{margin:0;background:#f4f5f7}}html.js body{{font:15px system-ui,sans-serif;color:#1c2230;display:grid;place-items:center;min-height:100vh;text-align:center;padding:16px;box-sizing:border-box}}html.js.fb body{{display:block}}#l{{max-width:440px;line-height:1.5;margin:0 auto}}#l b{{display:block;font-size:17px;margin-bottom:8px}}#l small{{color:#667}}html:not(.js) #l,html.js #st{{display:none}}html.js.fb #st{{display:block}}
+{CSS2}</style>
+</head><body><div id="l">Yüklənir…<br><small>Hazırladı: tibb xidməti leytenantı Elvin Kərimov</small></div>
+{ST}
 <script>
 (function(){{
-var L=document.getElementById("l");L.innerHTML="Yüklənir…<br><small>Hazırladı: tibb xidməti leytenantı Elvin Kərimov</small>";
+var L=document.getElementById("l");
 var P="{P}";
 function h(s){{var a=0xdeadbeef,b=0x41c6ce57;for(var i=0;i<s.length;i++){{var c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}}
 a=Math.imul(a^(a>>>16),2246822507);a^=Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507);b^=Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0);}}
 function bad(m){{L.innerHTML="<b>"+m+"</b><small>Hazırladı: tibb xidməti leytenantı Elvin Kərimov</small>";}}
-var done=0,T=setTimeout(function(){{if(!done)bad("Səhifə açıla bilmədi. Faylı Safari, Chrome və ya başqa brauzerdə açın (WhatsApp/Telegram önizləməsində işləmir).");}},6000);
+var done=0,T=setTimeout(function(){{if(!done){{bad("Tam versiya açıla bilmədi — aşağıda sadə oxu rejimi.");document.documentElement.className="js fb";}}}},6000);
 function go(t){{done=1;clearTimeout(T);document.open();document.write(t);document.close();}}
 if(h(P)!=={H}){{done=1;bad("Fayl dəyişdirilib və ya zədələnib. Orijinal nüsxədən istifadə edin.");return;}}
 function inf(d){{var p=0,b=0,c=0,o=new Uint8Array(d.length*5),n=0;
