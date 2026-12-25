@@ -69,23 +69,23 @@ function page(string $title, string $h1, string $lead, string $body, int $nav = 
     '<header><div class="w"><div class="bar"><a href="/">UstaKod</a><a href="/haqqinda">Haqqında</a></div><h1>', h($h1), '</h1>', $lead !== '' ? '<p>' . h($lead) . '</p>' : '', $extra, '</div></header><main>', $body, '</main><nav aria-label="Əsas"><div class="w">', $n, '</div></nav><script src="/app.js?', $v, '" defer></script></body></html>';
 }
 function searchbox(string $v = ''): string { return '<form class="find" action="/axtar" role="search"><input name="q" id="q" value="' . h($v) . '" placeholder="P0420 və ya “maşın titrəyir”" aria-label="Axtarış" maxlength="60" required><button aria-label="Axtar">' . icon('find') . '</button></form>'; }
-function item(array $x): string { return '<a class="s" href="' . $x['url'] . '"><span>' . (preg_match('~^/kod~', $x['url']) ? "<b>{$x['id']}</b> " : '') . h($x['title']) . '</span>' . badge($x['level']) . '</a>'; }
+function item(array $x): string { return '<a class="s" href="' . $x['url'] . '"><span>' . (preg_match('~^/(kod|marka)~', $x['url']) ? "<b>{$x['id']}</b> " : '') . h($x['title']) . (isset($x['brand']) ? '<small class="mut">' . h(brands()[$x['brand']]['name']) . '</small>' : '') . '</span>' . badge($x['level']) . '</a>'; }
 function lis(array $a, string $t): string { return "<$t>" . implode('', array_map(fn($s) => '<li>' . h($s) . '</li>', $a)) . "</$t>"; }
 
 function detail(array $x, int $nav): void {
-  $code = $nav === 1; $red = $x['level'] === 'r'; $L = LEVEL[$x['level']];
+  $B = isset($x['brand']) ? brands()[$x['brand']] : null; $code = $nav === 1; $red = $x['level'] === 'r'; $L = LEVEL[$x['level']];
   $small = $code && $x['level'] === 'y' && $x['id'][0] === 'P' ? 'Check engine yanıb-sönürsə, sürmə' : $L[2];
   $why = $x['why'] ? '<h2>Ehtimal olunan səbəblər</h2>' . lis($x['why'], $code ? 'ol' : 'ul') : '';
   $do = '<h2>' . ($red ? 'İndi nə et' : ($code ? 'Özün yoxla' : 'Nə etməli')) . '</h2>' . lis($x['do'], $red ? 'ol' : 'ul');
   $b = '<div class="st ' . $L[0] . '"><div class="w">' . icon($x['icon'] ?? ($code ? 'eng' : 'sym'), 30) . '<div>' . $L[1] . "<small>$small</small></div></div></div><div class=\"w c\">";
   $note = preg_match('/([12])-ci blok/u', $x['title'], $m) ? '<p class="mut">' . ($m[1] === '1' ? '1-ci blok: mühərrikin 1-ci silindr olan tərəfi.' : '2-ci blok: mühərrikin 1-ci silindr olmayan tərəfi (V tipli mühərriklərdə).') . '</p>' : '';
-  $b .= '<h2>Bu nə deməkdir?</h2><p>' . h($x['text']) . '</p>' . $note . ($red ? $do . $why : $why . $do);
+  $b .= '<h2>Bu nə deməkdir?</h2><p>' . h($x['text']) . '</p>' . $note . ($B ? '<p class="mut">Yalnız ' . h($B['name']) . ' üçün. ' . h($B['note']) . '</p>' : '') . ($red ? $do . $why : $why . $do);
   $share = $x['title'] . ($code ? " ({$x['id']})" : '') . ': ' . cfg('url') . $x['url'];
   $b .= '<h2>Ustaya belə de</h2><div class="q" id="tip">“' . h($x['tip']) . '”</div><div class="row"><button class="btn" data-copy="tip" type="button">Kopyala</button><a class="btn k" rel="noopener" href="https://wa.me/?text=' . rawurlencode($share) . '">WhatsApp-da paylaş</a></div>';
   if (!empty($x['rel'])) { $b .= '<h2>Əlaqəli kodlar və lampalar</h2><div class="chips">'; foreach ($x['rel'] as $r) { $y = codes()[$r] ?? lamps()[$r]; $b .= '<a href="' . $y['url'] . '">' . h(isset(codes()[$r]) ? $r : $y['title']) . '</a>'; } $b .= '</div>'; }
-  if ($code) { $k = array_keys(codes()); $i = array_search($x['id'], $k, true); $b .= '<h2>Yaxın kodlar</h2><div class="chips">'; foreach (array_slice($k, max(0, min($i - 2, count($k) - 5)), 5) as $r) if ($r !== $x['id']) $b .= "<a href=\"/kod/$r\">$r</a>"; $b .= '</div>'; }
+  if ($code) { $k = array_keys($B ? $B['codes'] : codes()); $u = $B ? "/marka/{$x['brand']}" : '/kod'; $i = array_search($x['id'], $k, true); $b .= '<h2>Yaxın kodlar</h2><div class="chips">'; foreach (array_slice($k, max(0, min($i - 2, count($k) - 5)), 5) as $r) if ($r !== $x['id']) $b .= "<a href=\"$u/$r\">$r</a>"; $b .= '</div>'; }
   $b .= '<section data-vote="' . h($x['url']) . '"><h2>Kömək etdi?</h2><div class="row"><button class="btn" data-v="1" type="button">Hə</button><button class="btn" data-v="0" type="button">Yox</button></div><p role="status" class="mut"></p></section><p class="mut">Bu ilkin istiqamətdir, ustanın baxışını əvəz etmir. <a href="/haqqinda?s=' . rawurlencode($x['url']) . '#sehv">Səhv tapdım</a></p></div>';
-  page($code ? "{$x['id']}: {$x['title']}" : $x['title'], $code ? $x['id'] : $x['title'], $code ? $x['title'] : '', $b, $nav, '', $x['text']);
+  page($code ? "{$x['id']}" . ($B ? ' ' . $B['name'] : '') . ": {$x['title']}" : $x['title'], $code ? $x['id'] : $x['title'], $code ? $x['title'] . ($B ? ' (' . $B['name'] . ')' : '') : '', $b, $nav, '', $x['text']);
 }
 function v_home(): void {
   $b = '<div class="w c">'; foreach ([['/kod', 'code', 'Xəta kodu', 'Diaqnostika cihazının verdiyi kod'], ['/lampa', 'lamp', 'Panel lampası', 'Yanan lampanı şəkildən tap'], ['/elamet', 'sym', 'Əlamət', 'Titrəyir, qızır, səs gəlir'], ['/masinim', 'car', 'Mənim maşınım', 'Yağ, sığorta, texniki baxış']] as [$u, $i, $t, $s]) $b .= "<a class=\"big\" href=\"$u\"><span class=\"ic\">" . icon($i, 28) . "</span><span><b>$t</b><small>$s</small></span></a>";
@@ -95,9 +95,16 @@ function v_home(): void {
 function v_codes(): void {
   $g = ['P00' => 'Klapanlar, sensor qızdırıcıları, turbo', 'P01' => 'Hava, temperatur, oksigen və yanacaq sensorları', 'P02' => 'Forsunka, yanacaq nasosu, turbo və qızma', 'P03' => 'Alışma və val sensorları', 'P04' => 'Katalizator, EGR, yanacaq buxarı və ventilyator', 'P05' => 'Sürət, boş dövrə, yağ təzyiqi, gərginlik, kruiz', 'P06' => 'İdarəetmə bloku, generator və qidalanma', 'P07' => 'Sürət qutusu', 'P08' => 'Sürət qutusu (əlavə)', 'P2' => 'Drossel, qaz pedalı, yanacaq qarışığı, dizel filtri', 'U' => 'Bloklar arasında əlaqə', 'C' => 'ABS və şassi'];
   $b = '<div class="w c"><h2>Tez-tez rast gəlinənlər</h2><div class="chips">'; foreach (['P0420', 'P0300', 'P0171', 'P0128', 'P0442', 'P0455', 'P0101', 'P0011', 'P0335', 'P0700', 'U0100', 'C0035'] as $c) $b .= "<a href=\"/kod/$c\">$c</a>";
-  $b .= '</div><h2>Bütün kodlar</h2>';
+  $b .= '</div><h2>Markaya aid kodlar</h2><div class="chips">'; foreach (brands() as $k => $x) $b .= "<a href=\"/marka/$k\">" . h($x['name']) . '</a>';
+  $b .= '</div><h2>Bütün markalar üçün kodlar</h2>';
   foreach ($g as $p => $t) { $l = array_filter(codes(), fn($x) => str_starts_with($x['id'], $p)); $b .= "<details><summary><b>{$p}…</b> <span>$t</span> <i>" . count($l) . '</i></summary>' . implode('', array_map('item', $l)) . '</details>'; }
-  page('Xəta kodları', 'Xəta kodları', count(codes()) . ' kod. Cihazın verdiyi kodu yaz və ya qrupdan seç.', $b . '<p class="mut" style="margin-top:16px">Burada bütün markalar üçün ümumi kodlar var. P1 ilə başlayan və bəzi B, C, U kodlarının mənası markadan asılıdır.</p></div>', 1, searchbox());
+  page('Xəta kodları', 'Xəta kodları', count(codes()) . ' kod. Cihazın verdiyi kodu yaz və ya qrupdan seç.', $b . '<p class="mut" style="margin-top:16px">P1 ilə başlayan və bəzi B, C, U kodlarının mənası markadan asılıdır, onları yuxarıda maşının markası ilə tap.</p></div>', 1, searchbox());
+}
+function v_brand(string $k): void {
+  $x = brands()[$k]; page($x['name'] . ' xəta kodları', $x['name'], count($x['codes']) . ' kod. Bunlar yalnız bu markaya aiddir.', '<div class="w c"><p class="mut">' . h($x['note']) . ' P0 ilə başlayan kodlar üçün <a href="/kod">ümumi siyahıya</a> bax.</p>' . implode('', array_map('item', $x['codes'])) . '</div>', 1, searchbox());
+}
+function v_pick(string $c): void { // kodun mənası markadan asılıdır: əvvəl markanı seçdir
+  page("$c xəta kodu", $c, 'Bu kodun mənası markadan asılıdır. Maşının markasını seç.', '<div class="w c">' . implode('', array_map('item', brand_codes($c))) . '<p class="mut" style="margin-top:16px">Markan siyahıda yoxdursa, bu mənalar sənin maşınına aid deyil. Ustaya həm kodu, həm markanı de.</p></div>', 1, searchbox());
 }
 function v_lamps(): void {
   $all = lamps(); uasort($all, fn($a, $b) => strpos('rygi', $a['level']) <=> strpos('rygi', $b['level']));
@@ -110,7 +117,7 @@ function v_symptoms(): void {
   page('Maşının əlamətləri', 'Maşın özünü necə aparır?', count(symptoms()) . ' əlamət. Uyğun gələni seç və ya öz sözünlə yaz.', '<div class="w c">' . $b . '</div>', 3, searchbox());
  }
 function v_search(string $s): void {
-  $c = code_in($s); if ($c && isset(codes()[$c])) { header("Location: /kod/$c", true, 302); return; }
+  $c = code_in($s); if ($c && (isset(codes()[$c]) || brand_codes($c))) { header("Location: /kod/$c", true, 302); return; }
   $r = $c ? [] : search($s); $b = '<div class="w c">';
   if (!$r) {
     if ($s !== '' && allow(200)) { $k = mb_substr(mb_strtolower($c ?? $s), 0, 60); q('INSERT IGNORE INTO misses (term,n) VALUES (?,0)', [$k]); q('UPDATE misses SET n=n+1 WHERE term=?', [$k]); }

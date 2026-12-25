@@ -34,7 +34,7 @@ if ($post) {
   }
   switch ($p) {
     case '/api/ses':
-      if (!in_array($page, array_column(array_merge(codes(), lamps(), symptoms()), 'url'), true)) out([], 400);
+      if (!in_array($page, array_column(all_pages(), 'url'), true)) out([], 400);
       q('DELETE FROM votes WHERE page=? AND voter=?', [$page, who()]); q('INSERT INTO votes (page,voter,yes,day) VALUES (?,?,?,?)', [$page, who(), (int)($s('v') === '1'), date('Y-m-d')]); out(['ok' => true]);
     case '/api/bildiris':
       $c = car(); $e = $s('endpoint', 1001); if (!$c || !push_ok($e)) out(['error' => 'uyğun deyil'], 400);
@@ -61,7 +61,7 @@ if ($post) {
 }
 if ($setup) { v_connect(); exit; }
 if ($p === '/api/mesaj') out(['text' => car()['last_msg'] ?? 'Maşının üçün xatırlatma var.']);
-if ($p === '/sitemap.xml') { header('Content-Type: application/xml'); echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach (array_merge(['/', '/kod', '/lampa', '/elamet', '/haqqinda'], array_column(array_merge(codes(), lamps(), symptoms()), 'url')) as $u) echo '<url><loc>', h(cfg('url') . $u), '</loc></url>'; echo '</urlset>'; exit; }
+if ($p === '/sitemap.xml') { header('Content-Type: application/xml'); echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach (array_merge(['/', '/kod', '/lampa', '/elamet', '/haqqinda'], array_map(fn($k) => "/marka/$k", array_keys(brands())), array_column(all_pages(), 'url')) as $u) echo '<url><loc>', h(cfg('url') . $u), '</loc></url>'; echo '</urlset>'; exit; }
 if ($p === '/hesabat') {
   header('Cache-Control: no-store'); header('X-Robots-Tag: noindex');
   if (!cfg('admin_pass_hash') || ($_SERVER['PHP_AUTH_USER'] ?? '') !== 'admin' || !allow(200) || !password_verify($_SERVER['PHP_AUTH_PW'] ?? '', cfg('admin_pass_hash'))) { header('WWW-Authenticate: Basic realm="UstaKod"'); v_msg(401, 'Giriş', 'Parol lazımdır.'); exit; }
@@ -69,7 +69,7 @@ if ($p === '/hesabat') {
 }
 if (!preg_match('/bot|crawl|spider|curl|^$/i', $_SERVER['HTTP_USER_AGENT'] ?? '')) q('INSERT IGNORE INTO visits (day,visitor) VALUES (?,?)', [date('Y-m-d'), who(($_SERVER['HTTP_USER_AGENT'] ?? '') . date('Y-m-d'))]);
 $x = explode('/', substr($p, 1)); $n = count($x); $id = $x[1] ?? '';
-if ($n === 2 && $x[0] === 'kod' && $id !== strtoupper($id) && isset(codes()[strtoupper($id)])) { header('Location: /kod/' . strtoupper($id), true, 301); exit; }
+if ($n === 2 && $x[0] === 'kod' && $id !== strtoupper($id) && (isset(codes()[strtoupper($id)]) || brand_codes(strtoupper($id)))) { header('Location: /kod/' . strtoupper($id), true, 301); exit; }
 if (str_starts_with($p, '/masinim')) header('Cache-Control: no-store');
 match (true) {
   $p === '/' => v_home(), $p === '/kod' => v_codes(), $p === '/lampa' => v_lamps(), $p === '/elamet' => v_symptoms(),
@@ -77,6 +77,9 @@ match (true) {
   $p === '/masinim' => v_car(car(), isset($_GET['duzelt'])),
   $p === '/haqqinda' => v_about(is_string($_GET['s'] ?? null) ? mb_substr(mb_scrub($_GET['s']), 0, 80) : '', isset($_GET['ok'])),
   $n === 2 && $x[0] === 'kod' && isset(codes()[$id]) => detail(codes()[$id], 1),
+  $n === 2 && $x[0] === 'kod' && (bool)brand_codes($id) => v_pick($id),
+  $n === 2 && $x[0] === 'marka' && isset(brands()[$id]) => v_brand($id),
+  $n === 3 && $x[0] === 'marka' && isset(brands()[$id]['codes'][$x[2]]) => detail(brands()[$id]['codes'][$x[2]], 1),
   $n === 2 && $x[0] === 'lampa' && isset(lamps()[$id]) => detail(lamps()[$id], 2),
   $n === 2 && $x[0] === 'elamet' && isset(symptoms()[$id]) => detail(symptoms()[$id], 3),
   default => v_msg(404, 'Səhifə tapılmadı', 'Kodu yoxla və ya ana səhifədən axtar.'),

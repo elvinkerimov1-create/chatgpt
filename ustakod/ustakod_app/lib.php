@@ -46,6 +46,18 @@ function codes(): array {
   }
   ksort($o, SORT_STRING); return $o;
 }
+function brands(): array { // [slug => ['name','note','codes'=>[kod=>…]]]
+  static $o; if ($o) return $o; $o = []; $b = '';
+  foreach (file(APP . '/brands.txt', FILE_IGNORE_NEW_LINES) as $l) {
+    if (str_starts_with($l, '## ')) { [$b, $n, $t] = explode('|', substr($l, 3)); $o[$b] = ['name' => $n, 'note' => $t, 'codes' => []]; continue; }
+    if ($l === '' || $l[0] === '#') continue;
+    [$c, $lv, $t, $d, $why, $do, $tip] = explode('|', $l); $n = $o[$b]['name'];
+    $o[$b]['codes'][$c] = ['id' => $c, 'level' => $lv, 'title' => $t, 'text' => $d, 'why' => explode(';', $why), 'do' => explode(';', $do), 'tip' => "$c kodu çıxır ($n). $tip", 'url' => "/marka/$b/$c", 'keys' => $n, 'brand' => $b, 'extra' => true];
+  }
+  return $o;
+}
+function brand_codes(?string $c = null): array { $r = []; foreach (brands() as $b) foreach ($b['codes'] as $k => $x) if ($c === null || $c === $k) $r[] = $x; return $r; }
+function all_pages(): array { return array_merge(codes(), lamps(), symptoms(), brand_codes()); }
 function lamps(): array {
   static $o; if ($o) return $o; $o = [];
   foreach (rows('lamps.txt') as $l) { [$s, $col, $lv, $t, $d, $do, $tip, $ic] = explode('|', $l);
@@ -69,7 +81,7 @@ function search(string $s): array {
   $stop = ['masin','masinim','masinin','avtomobil','bir','ve','var','olur','niye','nece','cox','menim'];
   $words = array_filter(preg_split('/[^a-z0-9]+/', plain($s)), fn($w) => strlen($w) > 2 && !in_array($w, $stop, true));
   $hits = [];
-  foreach ([[symptoms(), 2], [lamps(), 1], [codes(), 0]] as [$set, $bonus]) foreach ($set as $x) {
+  foreach ([[symptoms(), 2], [lamps(), 1], [codes(), 0], [brand_codes(), 0]] as [$set, $bonus]) foreach ($set as $x) {
     $a = ' ' . plain($x['title'] . ' ' . $x['keys']); $b = ' ' . plain($x['text'] . ' ' . implode(' ', $x['why'])); $n = 0;
     foreach ($words as $w) { $w = ' ' . substr($w, 0, 5); $n += str_contains($a, $w) ? 6 : (str_contains($b, $w) ? 2 : 0); }
     // adında olan söz açar sözdən, qısa (ümumi) ad uzun addan öndədir

@@ -13,6 +13,9 @@ require APP . '/views.php';
 ok(count(lamps()) === 70, 'lampa sayı ' . count(lamps())); foreach (lamps() as $x) ok(isset(ICONS[$x['icon']]) || $x['icon'] === 'abs' || str_starts_with($x['icon'], 'T:'), "ikon {$x['id']}");
 ok(count(symptoms()) === 75, 'əlamət sayı');
 foreach (symptoms() as $x) ok($x['group'] !== '', "bölmə {$x['id']}");
+$k = 0; foreach (file(APP . '/brands.txt', FILE_IGNORE_NEW_LINES) as $l) if ($l !== '' && $l[0] !== '#') { $k++; ok(substr_count($l, '|') === 6 && preg_match('/^[PBCU][0-3][0-9A-F]{3}\|[ryg]\|/', $l) && !str_contains($l, '||') && !str_contains($l, ';;'), "marka sətri $l"); }
+ok(count(brand_codes()) === $k, 'marka kodu təkrarı'); foreach (brand_codes() as $x) ok(!isset(codes()[$x['id']]), "ümumi kodla toqquşma {$x['id']}");
+ok(count(array_unique(array_column(all_pages(), 'url'))) === count(all_pages()), 'ünvan təkrarı'); ok(brand_codes('P1326')[0]['brand'] === 'hyundai-kia', 'P1326');
 ok(search('zzzz') === [], 'boş axtarış');
 $c = ['make'=>'A','model'=>'B','km'=>89400,'km_at'=>'2026-12-01','monthly'=>1500,'oil_km'=>84000,'oil_int'=>8000,'ins'=>'2027-01-18','insp'=>'2027-04-02'];
 ok(km_now($c, '2026-12-31') === 90900, 'km'); ok(days_to('2027-01-18', '2026-12-25') === 24, 'gün');
