@@ -79,7 +79,8 @@ function detail(array $x, int $nav): void {
   $do = '<h2>' . ($red ? 'İndi nə et' : ($code ? 'Özün yoxla' : 'Nə etməli')) . '</h2>' . lis($x['do'], $red ? 'ol' : 'ul');
   $b = '<div class="st ' . $L[0] . '"><div class="w">' . icon($x['icon'] ?? ($code ? 'eng' : 'sym'), 30) . '<div>' . $L[1] . "<small>$small</small></div></div></div><div class=\"w c\">";
   $note = preg_match('/([12])-ci blok/u', $x['title'], $m) ? '<p class="mut">' . ($m[1] === '1' ? '1-ci blok: mühərrikin 1-ci silindr olan tərəfi.' : '2-ci blok: mühərrikin 1-ci silindr olmayan tərəfi (V tipli mühərriklərdə).') . '</p>' : '';
-  $b .= '<h2>Bu nə deməkdir?</h2><p>' . h($x['text']) . '</p>' . $note . ($B ? '<p class="mut">Yalnız ' . h($B['name']) . ' üçün. ' . h($B['note']) . '</p>' : '') . ($red ? $do . $why : $why . $do);
+  $own = ''; if ($code && !$B) foreach (notes($x['id']) as $s => $t) $own .= '<li><b>' . h(brands()[$s]['name']) . ':</b> ' . h($t) . '</li>'; if ($own) $own = "<h2>Bəzi markalarda</h2><ul>$own</ul>";
+  $b .= '<h2>Bu nə deməkdir?</h2><p>' . h($x['text']) . '</p>' . $note . ($B ? '<p class="mut">Yalnız ' . h($B['name']) . ' üçün. ' . h($B['note']) . '</p>' : '') . ($red ? $do . $why : $why . $do) . $own;
   $share = $x['title'] . ($code ? " ({$x['id']})" : '') . ': ' . cfg('url') . $x['url'];
   $b .= '<h2>Ustaya belə de</h2><div class="q" id="tip">“' . h($x['tip']) . '”</div><div class="row"><button class="btn" data-copy="tip" type="button">Kopyala</button><a class="btn k" rel="noopener" href="https://wa.me/?text=' . rawurlencode($share) . '">WhatsApp-da paylaş</a></div>';
   if (!empty($x['rel'])) { $b .= '<h2>Əlaqəli kodlar və lampalar</h2><div class="chips">'; foreach ($x['rel'] as $r) { $y = codes()[$r] ?? lamps()[$r]; $b .= '<a href="' . $y['url'] . '">' . h(isset(codes()[$r]) ? $r : $y['title']) . '</a>'; } $b .= '</div>'; }

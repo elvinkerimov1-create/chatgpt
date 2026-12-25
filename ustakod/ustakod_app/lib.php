@@ -56,6 +56,7 @@ function brands(): array { // [slug => ['name','note','codes'=>[kod=>…]]]
   }
   return $o;
 }
+function notes(string $c): array { $r = []; foreach (rows('notes.txt') as $l) { [$k, $b, $t] = explode('|', $l); if ($k === $c) $r[$b] = $t; } return $r; }
 function brand_codes(?string $c = null): array { $r = []; foreach (brands() as $b) foreach ($b['codes'] as $k => $x) if ($c === null || $c === $k) $r[] = $x; return $r; }
 function all_pages(): array { return array_merge(codes(), lamps(), symptoms(), brand_codes()); }
 function lamps(): array {

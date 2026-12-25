@@ -1,0 +1,16 @@
+# Ümumi kodun ayrı markadakı xüsusiyyəti: kod|marka slug|mətn
+P0011|chevrolet|Opel Astra və Chevrolet Cruze-də (1.6 və 1.8) əvvəl faza klapanlarının süzgəcinə və yağa, sonra faza dişlisinə bax.
+P0014|chevrolet|Opel Astra və Chevrolet Cruze-də (1.6 və 1.8) əvvəl faza klapanlarının süzgəcinə və yağa, sonra faza dişlisinə bax.
+P0016|mercedes|M272 və M273 mühərriklərində balans valının dişlisi yeyilə bilər.
+P0016|volkswagen|TSI və TFSI mühərriklərində zəncir uzana, gərginləşdiricisi zəifləyə bilər. Uzatmadan yoxlat.
+P0017|hyundai-kia|Zəncirli mühərriklərdə zəncirin uzanmasını və gərginləşdiricini yoxlat.
+P0017|mercedes|M271 mühərrikində zəncir uzana, faza dişlisi yeyilə bilər.
+P0299|volkswagen|2.0T və 1.8T mühərriklərində diverter klapanının membranı cırıla, wastegate qolu boşala bilər.
+P0335|hyundai-kia|Mühərrik isti olanda sönürsə və ya işə düşmürsə, əvvəl bu sensoru yoxlat.
+P0507|volkswagen|TSI və TFSI mühərriklərində yağ ayırıcının (PCV) membranı cırıla bilər.
+P0563|lada|Əvvəl generatorun gərginlik tənzimləyicisini yoxlat.
+P0597|chevrolet|Opel Astra və Chevrolet Cruze-də (1.6 və 1.8) termostatın qızdırıcısı və fişi yoxlanmalıdır.
+P0A93|toyota|Prius-da əvvəl inverterin su nasosu yoxlanır.
+P2006|mercedes|M272 mühərrikində kollektor qapaqlarının plastik qolu sına bilər.
+P2015|volkswagen|Bir çox TSI və TDI mühərrikində kollektor qapaqlarının qolu və ya sensoru yeyilir.
+P261B|toyota|Prius 30-da mühərrikin elektrik su nasosu yoxlanmalıdır.
