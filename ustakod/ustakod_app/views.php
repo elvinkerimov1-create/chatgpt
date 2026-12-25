@@ -49,9 +49,11 @@ function v_home(): void {
   page('Maşının xəta kodu və panel lampaları', 'Maşında nə baş verir?', 'Kodu və ya problemi yaz, sadə dildə izah edək.', $b . '</div><a class="q" href="/lampa"><b>Qırmızı lampa yanır?</b><br>Təhlükəsiz yerdə dayan, sonra lampanı burada tap.</a></div>', 0, searchbox());
 }
 function v_codes(): void {
-  $g = ['P00' => 'Klapanlar, sensorlar və hava', 'P01' => 'Yanacaq, hava və oksigen sensorları', 'P02' => 'Forsunka, turbo və qızma', 'P03' => 'Alışma', 'P04' => 'Katalizator, EGR və yanacaq buxarı', 'P05' => 'Sürət, boş dövrə, yağ təzyiqi, gərginlik', 'P06' => 'İdarəetmə bloku', 'P07' => 'Sürət qutusu', 'U' => 'Bloklar arasında əlaqə', 'C' => 'ABS və şassi']; $b = '<div class="w c">';
-  foreach ($g as $p => $t) { $l = array_filter(codes(), fn($x) => str_starts_with($x['id'], $p)); if ($l) $b .= "<h2>$t</h2>" . implode('', array_map('item', $l)); }
-  page('Xəta kodları', 'Xəta kodları', 'Cihazın verdiyi kodu yaz və ya siyahıdan seç.', $b . '</div>', 1, searchbox());
+  $g = ['P00' => 'Klapanlar, sensor qızdırıcıları, turbo', 'P01' => 'Hava, temperatur, oksigen və yanacaq sensorları', 'P02' => 'Forsunka, yanacaq nasosu, turbo və qızma', 'P03' => 'Alışma və val sensorları', 'P04' => 'Katalizator, EGR, yanacaq buxarı və ventilyator', 'P05' => 'Sürət, boş dövrə, yağ təzyiqi, gərginlik, kruiz', 'P06' => 'İdarəetmə bloku, generator və qidalanma', 'P07' => 'Sürət qutusu', 'P08' => 'Sürət qutusu (əlavə)', 'P2' => 'Drossel, qaz pedalı, yanacaq qarışığı, dizel filtri', 'U' => 'Bloklar arasında əlaqə', 'C' => 'ABS və şassi'];
+  $b = '<div class="w c"><h2>Tez-tez rast gəlinənlər</h2><div class="chips">'; foreach (['P0420', 'P0300', 'P0171', 'P0128', 'P0442', 'P0455', 'P0101', 'P0011', 'P0335', 'P0700', 'U0100', 'C0035'] as $c) $b .= "<a href=\"/kod/$c\">$c</a>";
+  $b .= '</div><h2>Bütün kodlar</h2>';
+  foreach ($g as $p => $t) { $l = array_filter(codes(), fn($x) => str_starts_with($x['id'], $p)); $b .= "<details><summary><b>{$p}…</b> <span>$t</span> <i>" . count($l) . '</i></summary>' . implode('', array_map('item', $l)) . '</details>'; }
+  page('Xəta kodları', 'Xəta kodları', count(codes()) . ' kod. Cihazın verdiyi kodu yaz və ya qrupdan seç.', $b . '<p class="mut" style="margin-top:16px">Burada bütün markalar üçün ümumi kodlar var. P1 ilə başlayan və bəzi B, C, U kodlarının mənası markadan asılıdır.</p></div>', 1, searchbox());
 }
 function v_lamps(): void {
   $b = '<div class="w c">'; foreach (['red' => 'Qırmızı: dayan və bax', 'amber' => 'Sarı: yoxlat', 'green' => 'Yaşıl və mavi: məlumat'] as $c => $t) {

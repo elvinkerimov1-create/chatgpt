@@ -3,6 +3,7 @@ declare(strict_types=1);
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Asia/Baku');
 const APP = __DIR__;
+const MAIN_CODES = 108; // codes.txt-dəki ən çox rast gəlinən kodlar, axtarışda öndədir
 
 function cfg(string $k) { static $c; $c ??= require (getenv('USTAKOD_CONFIG') ?: APP . '/config.php'); return $c[$k] ?? null; }
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
@@ -38,12 +39,12 @@ function setting(string $k, ?string $v = null): ?string {
 function rows(string $f): array { return array_filter(file(APP . "/$f", FILE_IGNORE_NEW_LINES), fn($l) => $l !== '' && $l[0] !== '#'); }
 function codes(): array {
   static $o; if ($o) return $o; $m = []; $o = [];
-  foreach (rows('codes.txt') as $l) {
+  foreach (array_merge(rows('codes.txt'), rows('codes-extra.txt')) as $i => $l) {
     if ($l[0] === '@') { [$k, $v] = explode(' = ', $l, 2); $m[$k] = $v; continue; }
     [$c, $lv, $t, $d, $why, $do, $tip] = explode('|', $l);
-    $o[$c] = ['id' => $c, 'level' => $lv, 'title' => $t, 'text' => $d, 'why' => explode(';', $m[$why] ?? $why), 'do' => explode(';', $m[$do] ?? $do), 'tip' => "$c kodu çıxır. $tip", 'url' => "/kod/$c", 'keys' => ''];
+    $o[$c] = ['id' => $c, 'level' => $lv, 'title' => $t, 'text' => $d, 'why' => explode(';', $m[$why] ?? $why), 'do' => explode(';', $m[$do] ?? $do), 'tip' => "$c kodu çıxır. $tip", 'url' => "/kod/$c", 'keys' => '', 'extra' => count($o) >= MAIN_CODES];
   }
-  return $o;
+  ksort($o, SORT_STRING); return $o;
 }
 function lamps(): array {
   static $o; if ($o) return $o; $o = [];
@@ -71,7 +72,7 @@ function search(string $s): array {
   foreach ([[symptoms(), 2], [lamps(), 1], [codes(), 0]] as [$set, $bonus]) foreach ($set as $x) {
     $a = ' ' . plain($x['title'] . ' ' . $x['keys']); $b = ' ' . plain($x['text'] . ' ' . implode(' ', $x['why'])); $n = 0;
     foreach ($words as $w) { $w = ' ' . substr($w, 0, 5); $n += str_contains($a, $w) ? 6 : (str_contains($b, $w) ? 2 : 0); }
-    if ($n) $hits[] = [$n + $bonus, $x];
+    if ($n) $hits[] = [$n + $bonus - (($x['extra'] ?? false) ? 1 : 0), $x];
   }
   usort($hits, fn($p, $r) => $r[0] <=> $p[0]);
   return array_column(array_slice($hits, 0, 12), 1);
