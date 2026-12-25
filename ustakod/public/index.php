@@ -3,7 +3,7 @@ declare(strict_types=1);
 const PUB = __DIR__;
 $f = __DIR__ . strtok($_SERVER['REQUEST_URI'], '?');
 if (PHP_SAPI === 'cli-server' && is_file($f)) return false;
-$app = dirname(__DIR__) . '/ustakod_app'; require "$app/lib.php"; require "$app/vin.php"; require "$app/views.php";
+$app = dirname(__DIR__) . '/ustakod_app'; require "$app/lib.php"; require "$app/vin.php"; require "$app/views.php"; require "$app/tools.php";
 ini_set('display_errors', '0');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 header('X-Content-Type-Options: nosniff'); header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -41,10 +41,14 @@ if ($post) {
       q('DELETE FROM push WHERE hash=?', [hash('sha256', $e)]); q('INSERT INTO push (hash,car_id,endpoint) VALUES (?,?,?)', [hash('sha256', $e), $c['id'], $e]);
       q('UPDATE cars SET last_msg=? WHERE id=?', ['Bildirişlər açıqdır. Vaxt yaxınlaşanda buradan xəbər verəcəyik.', $c['id']]); out(['ok' => push_send((int)$c['id'])]);
     case '/vin': header('Cache-Control: no-store'); v_vin($s('vin', 60)); exit;
+    case '/analiz': analyze_post(); exit;
+    case '/almadan': buy_post(); exit;
+    case '/xerc': header('Cache-Control: no-store'); if ($c = car()) cost_post($c); else go('/xerc'); exit;
+    case '/xerc/sil': if ($c = car()) q('DELETE FROM expenses WHERE id=? AND car_id=?', [(int)$s('id', 12), $c['id']]); go('/xerc');
     case '/haqqinda':
       if ($s('website') === '' && $s('msg') !== '') q('INSERT INTO reports (page,msg,contact,created) VALUES (?,?,?,?)', [$s('page', 80), $s('msg'), $s('contact', 80), date('Y-m-d H:i:s')]); go('/haqqinda?ok=1#sehv');
     case '/masinim/sil':
-      if ($c = car()) { foreach (['push', 'sent'] as $t) q("DELETE FROM $t WHERE car_id=?", [$c['id']]); q('DELETE FROM cars WHERE id=?', [$c['id']]); } $cookie('', 1); go('/masinim');
+      if ($c = car()) { foreach (['push', 'sent', 'expenses'] as $t) q("DELETE FROM $t WHERE car_id=?", [$c['id']]); q('DELETE FROM cars WHERE id=?', [$c['id']]); } $cookie('', 1); go('/masinim');
     case '/masinim':
       $in = $err = []; foreach (['make', 'model', 'year', 'km', 'monthly', 'oil_km', 'oil_int', 'ins', 'insp'] as $k) $in[$k] = $s($k, 40);
       foreach (['make', 'model'] as $k) if ($in[$k] === '') $err[$k] = 'Bu xananı doldur.';
@@ -62,7 +66,7 @@ if ($post) {
 }
 if ($setup) { v_connect(); exit; }
 if ($p === '/api/mesaj') out(['text' => car()['last_msg'] ?? 'Maşının üçün xatırlatma var.']);
-if ($p === '/sitemap.xml') { header('Content-Type: application/xml'); echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach (array_merge(['/', '/kod', '/lampa', '/elamet', '/vin', '/haqqinda'], array_map(fn($k) => "/marka/$k", array_keys(brands())), array_column(all_pages(), 'url')) as $u) echo '<url><loc>', h(cfg('url') . $u), '</loc></url>'; echo '</urlset>'; exit; }
+if ($p === '/sitemap.xml') { header('Content-Type: application/xml'); echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach (array_merge(['/', '/kod', '/lampa', '/elamet', '/analiz', '/almadan', '/gomruk', '/vin', '/haqqinda'], array_map(fn($k) => "/marka/$k", array_keys(brands())), array_column(all_pages(), 'url')) as $u) echo '<url><loc>', h(cfg('url') . $u), '</loc></url>'; echo '</urlset>'; exit; }
 if ($p === '/hesabat') {
   header('Cache-Control: no-store'); header('X-Robots-Tag: noindex');
   if (!cfg('admin_pass_hash') || ($_SERVER['PHP_AUTH_USER'] ?? '') !== 'admin' || !allow(200) || !password_verify($_SERVER['PHP_AUTH_PW'] ?? '', cfg('admin_pass_hash'))) { header('WWW-Authenticate: Basic realm="UstaKod"'); v_msg(401, 'Giriş', 'Parol lazımdır.'); exit; }
@@ -71,12 +75,12 @@ if ($p === '/hesabat') {
 if (!preg_match('/bot|crawl|spider|curl|^$/i', $_SERVER['HTTP_USER_AGENT'] ?? '')) q('INSERT IGNORE INTO visits (day,visitor) VALUES (?,?)', [date('Y-m-d'), who(($_SERVER['HTTP_USER_AGENT'] ?? '') . date('Y-m-d'))]);
 $x = explode('/', substr($p, 1)); $n = count($x); $id = $x[1] ?? '';
 if ($n === 2 && $x[0] === 'kod' && $id !== strtoupper($id) && (isset(codes()[strtoupper($id)]) || brand_codes(strtoupper($id)))) { header('Location: /kod/' . strtoupper($id), true, 301); exit; }
-if (str_starts_with($p, '/masinim')) header('Cache-Control: no-store');
+if (str_starts_with($p, '/masinim') || $p === '/xerc') header('Cache-Control: no-store');
 match (true) {
   $p === '/' => v_home(), $p === '/kod' => v_codes(), $p === '/lampa' => v_lamps(), $p === '/elamet' => v_symptoms(),
   $p === '/axtar' => v_search(is_string($_GET['q'] ?? null) ? mb_substr(trim(mb_scrub($_GET['q'])), 0, 60) : ''),
   $p === '/masinim' => isset($_GET['marka']) ? v_car_vin(car()) : v_car(car(), isset($_GET['duzelt'])),
-  $p === '/vin' => v_vin(),
+  $p === '/vin' => v_vin(), $p === '/analiz' => v_analyze(), $p === '/almadan' => v_buy(), $p === '/gomruk' => v_customs(), $p === '/xerc' => v_cost(car()),
   $p === '/haqqinda' => v_about(is_string($_GET['s'] ?? null) ? mb_substr(mb_scrub($_GET['s']), 0, 80) : '', isset($_GET['ok'])),
   $n === 2 && $x[0] === 'kod' && isset(codes()[$id]) => detail(codes()[$id], 1),
   $n === 2 && $x[0] === 'kod' && (bool)brand_codes($id) => v_pick($id),

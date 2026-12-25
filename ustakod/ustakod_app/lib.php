@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+date_default_timezone_set('Asia/Baku'); // server Nyu-York vaxtı ilə işləyir
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Asia/Baku');
 const APP = __DIR__;
@@ -27,6 +28,7 @@ function install(): void {
     "visits (day DATE, visitor CHAR(32), PRIMARY KEY (day, visitor))",
     "misses (term VARCHAR(60) PRIMARY KEY, n INT)",
     "limits (day DATE, who CHAR(32), n INT, PRIMARY KEY (day, who))",
+    "expenses (id $id, car_id INT NOT NULL, day DATE NOT NULL, kind VARCHAR(8) NOT NULL, qepik INT NOT NULL, cl INT NULL, km INT NULL, full INT NOT NULL, note VARCHAR(80) NOT NULL)",
     "cache (k CHAR(40) PRIMARY KEY, v TEXT, day DATE)",
     "settings (k VARCHAR(40) PRIMARY KEY, v TEXT)",
   ] as $t) {

@@ -54,4 +54,15 @@ if (push) {
     };
   }
 }
+
+// Neçə seçim olduğu bölmənin başlığında görünür, alıcının siyahısı yalnız telefonda saxlanılır
+const buy = $('#buy'), key = buy && 'buy:' + buy.dataset.car;
+if (buy) try { for (const n of JSON.parse(localStorage.getItem(key) || '[]')) { const i = $(`[name="${n}"]`, buy); if (i) i.checked = true; } } catch {}
+for (const d of document.querySelectorAll('.pick')) {
+  const c = d.querySelectorAll('input'), show = () => { const n = d.querySelectorAll(':checked').length; $('summary i', d).textContent = buy ? `${n}/${c.length}` : n ? `${n} seçilib` : ''; };
+  show(); d.addEventListener('change', () => { show(); if (buy) try { localStorage.setItem(key, JSON.stringify([...buy.querySelectorAll(':checked')].map(i => i.name))); } catch {} });
+}
+
+const cost = $('#cost');
+if (cost) { const f = () => { for (const n of ['litr', 'full']) $(`[data-f="${n}"]`, cost).hidden = cost.kind.value !== 'fuel'; }; cost.kind.onchange = f; f(); }
 }

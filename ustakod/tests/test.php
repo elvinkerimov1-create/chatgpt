@@ -42,6 +42,21 @@ $k = array_keys(RECALL); foreach ($k as $a => $x) foreach (array_slice($k, 0, $a
 ok(complaint_digest('{"count":2,"results":[{"components":"ENGINE,FUEL\/PROPULSION SYSTEM"},{"components":"ENGINE"}]}') === ['n'=>2,'top'=>['Mühərrik'=>2,'Yanacaq sistemi'=>1]] && complaint_digest('<html>') === null, 'şikayət');
 $h = ['r'=>[],'c'=>['n'=>5,'top'=>[]]]; q('INSERT INTO cache (k,v,day) VALUES (?,?,?)', [substr(hash('sha256', 'a|b|2018'), 0, 40), json_encode($h), date('Y-m-d')]); ok(vin_history('A', 'B', 2018) === $h, 'keş');
 foreach (VIN_BRAND as $k => $x) ok(isset(brands()[$k]), "VIN markası $k"); foreach (VIN_AZ as $k => $x) foreach ($x as $en => $az) ok(vin_az($k, (string)$en) === $az, "tərcümə $en");
+require_once APP . '/tools.php';
+foreach (combos() as $r) { ok(count($r['if']) > 1 && in_array($r['level'], ['r','y','g'], true) && count($r['do']) > 2, "qayda {$r['title']}"); foreach ($r['if'] as $g) foreach ($g as $k) ok(str_ends_with($k, '*') ? (bool)array_filter(array_keys(codes()), fn($c) => str_starts_with($c, substr($k, 0, -1))) : isset(codes()[$k]) || isset(lamps()[$k]) || isset(symptoms()[$k]), "qaydada naməlum açar $k"); }
+ok(codes_in('p0300, P 0171;0420 malibu U-0100') === ['P0300','P0171','P0420','U0100'], 'kod siyahısı ' . implode(' ', codes_in('p0300, P 0171;0420 malibu U-0100')));
+$a = analyze(['P0300','P0171','P0420'], [], []); ok($a['level'] === 'y' && count($a['hits']) === 3 && $a['hits'][0]['used'] && count($a['why']) > 3, 'analiz kodlar');
+$a = analyze([], ['temperatur','batareya'], []); ok($a['level'] === 'r' && $a['hits'][0]['title'] === 'Kəmər qırılmış ola bilər', 'analiz kəmər');
+$a = analyze([], ['abs'], []); ok(!$a['hits'] && $a['level'] === 'y', 'tək lampa qayda tapmır'); $a = analyze(['P0505'], [], []); ok(!$a['hits'], 'bir kod iki qrupu ödəmir'); $a = analyze(['C0035'], [], []); ok(!$a['hits'], 'C0* tək');
+$a = analyze(['P1326','P1999'], [], []); ok($a['many'] === ['P1326'] && $a['none'] === ['P1999'] && $a['level'] === 'y', 'marka kodu'); ok(isset(analyze(['P1326'], [], [], brand_slug('hyundai'))['items']['P1326']), 'marka ilə');
+ok(brand_slug('škoda') !== null || brand_slug('Skoda') !== null, 'Skoda'); ok(brand_slug('Yoxdur') === null, 'naməlum marka');
+foreach (COMPLAINT as $t) ok(isset(BUY_TIP[$t]), "alış məsləhəti $t");
+ok(customs(17000, 2000, 'b', 4) === ['İdxal rüsumu'=>4080,'Aksiz'=>600,'ƏDV (18%)'=>3902,'Gömrük yığımı'=>120,'Elektron xidmət'=>35,'Utilizasiya'=>400], 'gömrük ' . json_encode(customs(17000, 2000, 'b', 4)));
+ok(customs(1000, 1500, 'b', 0)['İdxal rüsumu'] === 1020 && customs(1000, 1500, 'b', 1)['İdxal rüsumu'] === 1785 && customs(1000, 1501, 'b', 0)['İdxal rüsumu'] === 1786, 'rüsum həddi');
+foreach ([[2000,1,600],[3000,1,5600],[4000,1,18600],[4000,3,20600],[5000,1,53600],[5000,3,60600],[6000,3,140600],[2000,7,900]] as [$cc, $y, $w]) ok(customs(1, $cc, 'b', $y)['Aksiz'] === $w, "aksiz $cc/$y"); ok(customs(1, 2000, 'd', 7)['Aksiz'] === 1200, 'dizel aksizi'); ok(customs(1000, 1500, 'b', 1)['Gömrük yığımı'] === 15 && customs(2e6, 1500, 'b', 1)['Gömrük yığımı'] === 1000, 'yığım');
+$f = fn($id, $km, $cl, $full) => ['id'=>$id,'kind'=>'fuel','km'=>$km,'cl'=>$cl,'full'=>$full]; ok(fuel_use([$f(1, 1000, 4000, 1)]) === null && fuel_use([$f(4, 2000, 5000, 1), $f(1, 1000, 4000, 1), $f(2, 1200, 2000, 0), $f(3, 1500, 2000, 1)]) === ['avg'=>9.0,'last'=>10.0,'km'=>1000], 'sərfiyyat');
+ok(money(123456) === '1 234,56 manat' && money(5000) === '50 manat', 'pul');
+ok(date_default_timezone_get() === 'Asia/Baku', 'saat qurşağı');
 ok(search('zzzz') === [], 'boş axtarış');
 $c = ['make'=>'A','model'=>'B','km'=>89400,'km_at'=>'2026-12-01','monthly'=>1500,'oil_km'=>84000,'oil_int'=>8000,'ins'=>'2027-01-18','insp'=>'2027-04-02'];
 ok(km_now($c, '2026-12-31') === 90900, 'km'); ok(days_to('2027-01-18', '2026-12-25') === 24, 'gün');
