@@ -105,7 +105,10 @@ function v_lamps(): void {
     $b .= "<h2>$t</h2><div class=\"g\">"; foreach ($all as $x) if ($x['color'] === $c || ($c === 'green' && $x['color'] === 'blue')) $b .= "<a class=\"l {$x['color']}\" href=\"{$x['url']}\">" . icon($x['icon'], 34) . '<span>' . h(str_replace(' (hibrid, elektromobil)', '', $x['title'])) . '</span></a>'; $b .= '</div>'; }
   page('Panel lampaları', 'Hansı lampa yanır?', count($all) . ' lampa. Rənginə görə tap, üstünə bas.', $b . '<p class="mut" style="margin-top:16px">İşarənin şəkli və rəngi maşından maşına fərqlənə bilər. Tapmasan, axtarışda sözlə yaz.</p></div>', 2, searchbox());
 }
-function v_symptoms(): void { page('Maşının əlamətləri', 'Maşın özünü necə aparır?', 'Uyğun gələn əlaməti seç.', '<div class="w c">' . implode('', array_map('item', symptoms())) . '</div>', 3); }
+function v_symptoms(): void { 
+  $b = $g = ''; foreach (symptoms() as $x) { if ($x['group'] !== $g) $b .= '<h2>' . h($g = $x['group']) . '</h2>'; $b .= item($x); }
+  page('Maşının əlamətləri', 'Maşın özünü necə aparır?', count(symptoms()) . ' əlamət. Uyğun gələni seç və ya öz sözünlə yaz.', '<div class="w c">' . $b . '</div>', 3, searchbox());
+ }
 function v_search(string $s): void {
   $c = code_in($s); if ($c && isset(codes()[$c])) { header("Location: /kod/$c", true, 302); return; }
   $r = $c ? [] : search($s); $b = '<div class="w c">';

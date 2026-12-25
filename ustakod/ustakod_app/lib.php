@@ -54,8 +54,8 @@ function lamps(): array {
 }
 function symptoms(): array {
   static $o; if ($o) return $o; $o = [];
-  foreach (rows('symptoms.txt') as $l) { [$s, $lv, $t, $d, $why, $do, $tip, $rel, $keys] = explode('|', $l);
-    $o[$s] = ['id' => $s, 'level' => $lv, 'title' => $t, 'text' => $d, 'why' => explode(';', $why), 'do' => explode(';', $do), 'tip' => $tip, 'rel' => explode(',', $rel), 'url' => "/elamet/$s", 'keys' => $keys]; }
+  $g = ''; foreach (file(APP . '/symptoms.txt', FILE_IGNORE_NEW_LINES) as $l) { if (str_starts_with($l, '## ')) $g = substr($l, 3); if ($l === '' || $l[0] === '#') continue; [$s, $lv, $t, $d, $why, $do, $tip, $rel, $keys] = explode('|', $l);
+    $o[$s] = ['id' => $s, 'level' => $lv, 'title' => $t, 'text' => $d, 'why' => explode(';', $why), 'do' => explode(';', $do), 'tip' => $tip, 'rel' => explode(',', $rel), 'url' => "/elamet/$s", 'keys' => $keys, 'group' => $g]; }
   return $o;
 }
 function plain(string $s): string {
@@ -72,6 +72,8 @@ function search(string $s): array {
   foreach ([[symptoms(), 2], [lamps(), 1], [codes(), 0]] as [$set, $bonus]) foreach ($set as $x) {
     $a = ' ' . plain($x['title'] . ' ' . $x['keys']); $b = ' ' . plain($x['text'] . ' ' . implode(' ', $x['why'])); $n = 0;
     foreach ($words as $w) { $w = ' ' . substr($w, 0, 5); $n += str_contains($a, $w) ? 6 : (str_contains($b, $w) ? 2 : 0); }
+    // adında olan söz açar sözdən, qısa (ümumi) ad uzun addan öndədir
+    if ($n) { $t = ' ' . plain($x['title']); foreach ($words as $w) if (str_contains($t, ' ' . substr($w, 0, 5))) $n += 1; $n -= min(9, substr_count($t, ' ')) / 10; }
     if ($n) $hits[] = [$n + $bonus - (($x['extra'] ?? false) ? 1 : 0), $x];
   }
   usort($hits, fn($p, $r) => $r[0] <=> $p[0]);
