@@ -19,6 +19,18 @@ ok(count(array_unique(array_column(all_pages(), 'url'))) === count(all_pages()),
 foreach (rows('notes.txt') as $l) { [$c, $s, $t] = explode('|', $l); ok(isset(codes()[$c], brands()[$s]) && $t !== '' && isset(notes($c)[$s]), "qeyd $l"); }
 ok(search('əyləc lampası yandı')[0]['id'] === 'eylec', 'əyləc axtarışı');
 ok(str_contains(brands()['bmw']['codes']['P1519']['title'], 'VANOS'), 'BMW P1519');
+require_once APP . '/vin.php';
+foreach (['1M8GDM9AXKP042788'=>1,'1G1ZD5ST0JF100001'=>0,'11111111111111111'=>1] as $v => $w) ok(vin_check((string)$v) === (bool)$w, "VIN yoxlama rəqəmi $v");
+ok(vin_clean(' хта 217230-C0000001') === 'XTA217230C0000001', 'kiril VIN'); ok(vin_like('XTA217230C0000001') && vin_like('1G1ZD5STOJF100001') && !vin_like('P0420') && !vin_like('maşın titrəyir') && !vin_like('sukanagirlasib') && !vin_like('hyundai elantra 2012') && !vin_like('toyotacorolla2015') && vin_like('WVWZZZ 1KZ AW000001'), 'VIN tanıma');
+ok(vin_error('XTA217230C000000') !== null && vin_error('1G1ZD5STOJF100001') !== null && vin_error('') !== null && vin_error('XTA217230C0000001') === null, 'VIN səhvi');
+foreach (['A'=>2010,'J'=>2018,'V'=>2027,'W'=>1998,'Y'=>2000,'9'=>2009,'1'=>2001] as $k => $w) ok(vin_year("123456789{$k}1234567", 2027) === $w, "VIN ili $k");
+$m = vin_info('1G1ZD5ST0JF100001', ['Make'=>'CHEVROLET','Model'=>'Malibu','ModelYear'=>'2018','BodyClass'=>'Sedan/Saloon','DisplacementL'=>'1.5','EngineCylinders'=>'4','FuelTypePrimary'=>'Gasoline','DriveType'=>'FWD/Front-Wheel Drive','TransmissionStyle'=>'Automatic','PlantCountry'=>'UNITED STATES (USA)','Trim'=>'LT (1LT)','Turbo'=>'Yes'], 2027);
+ok($m['rows'] === ['Marka'=>'Chevrolet','Model'=>'Malibu','Buraxılış ili'=>'2018','Komplektasiya'=>'LT','Kuzov'=>'Sedan','Mühərrik'=>'1.5 litr, 4 silindr, turbo','Yanacaq'=>'Benzin','Ötürücü'=>'Ön çəkən','Sürət qutusu'=>'Avtomat','İstehsal ölkəsi'=>'ABŞ'] && $m['slug'] === 'chevrolet' && $m['warn'], 'Malibu VIN');
+$m = vin_info('XTA217230C0000001', ['ErrorCode'=>'1,7'], 2027); ok($m['make'] === 'Lada' && $m['model'] === 'Priora hetçbek' && $m['rows']['Buraxılış ili'] === '2012 (dəqiq deyil)' && $m['slug'] === 'lada' && !$m['warn'], 'Lada VIN');
+$m = vin_info('WDB2110061A000001', ['Make'=>'','ModelYear'=>'2001','PlantCountry'=>'GERMANY'], 2027); ok($m['model'] === 'E-Class (W211)' && $m['year'] === null && $m['slug'] === 'mercedes', 'Mercedes VIN: səhv il göstərilmir');
+$m = vin_info('WVWZZZ1KZAW000001', ['Make'=>'VOLKSWAGEN','ModelYear'=>'2010'], 2027); ok(str_contains($m['model'], 'Golf') && $m['rows']['Buraxılış ili'] === '2010 (dəqiq deyil)', 'VW VIN');
+ok(vin_info('VF1LZBR0A00000001', null, 2027)['rows'] === ['Marka'=>'Renault','İstehsalçının ölkəsi'=>'Fransa'], 'bazasız Renault'); ok(vin_info('99999999999999999', null, 2027)['make'] === null, 'naməlum VIN');
+foreach (VIN_BRAND as $k => $x) ok(isset(brands()[$k]), "VIN markası $k"); foreach (VIN_AZ as $k => $x) foreach ($x as $en => $az) ok(vin_az($k, (string)$en) === $az, "tərcümə $en");
 ok(search('zzzz') === [], 'boş axtarış');
 $c = ['make'=>'A','model'=>'B','km'=>89400,'km_at'=>'2026-12-01','monthly'=>1500,'oil_km'=>84000,'oil_int'=>8000,'ins'=>'2027-01-18','insp'=>'2027-04-02'];
 ok(km_now($c, '2026-12-31') === 90900, 'km'); ok(days_to('2027-01-18', '2026-12-25') === 24, 'gün');

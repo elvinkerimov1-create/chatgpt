@@ -18,6 +18,15 @@ if (vote) for (const b of vote.querySelectorAll('button')) b.onclick = async () 
   } catch { st.textContent = 'Göndərilmədi, yenidən yoxla.'; }
 };
 
+// VIN ünvan sətrinə və server jurnalına düşməsin deyə axtarışdan POST ilə göndərilir
+for (const f of document.querySelectorAll('.find')) f.onsubmit = e => {
+  const w = f.q.value.trim().toUpperCase(), v = w.replace(/[\s.-]+/g, '');
+  if (!/^(?=.*[A-ZА-Я])(?=(.*\d){4})[A-ZА-Я\d]{15,19}$/.test(v) || /[A-ZА-Я]{8}/.test(v) || w.split(/\s+/).some(x => /^\p{L}{5,}$/u.test(x) && !x.includes('ZZZ'))) return;
+  e.preventDefault();
+  const p = document.createElement('form'), i = document.createElement('input');
+  p.method = 'post'; p.action = '/vin'; i.type = 'hidden'; i.name = 'vin'; i.value = v; p.append(i); document.body.append(p); p.submit();
+};
+
 const del = $('#del');
 if (del) del.onsubmit = () => confirm('Maşın məlumatın və xatırlatmaların silinsin?');
 
