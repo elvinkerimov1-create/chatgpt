@@ -29,7 +29,14 @@ function install(): void {
     "limits (day DATE, who CHAR(32), n INT, PRIMARY KEY (day, who))",
     "cache (k CHAR(40) PRIMARY KEY, v TEXT, day DATE)",
     "settings (k VARCHAR(40) PRIMARY KEY, v TEXT)",
-  ] as $t) db()->exec("CREATE TABLE IF NOT EXISTS $t");
+  ] as $t) {
+    db()->exec("CREATE TABLE IF NOT EXISTS $t"); if (db()->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') continue;
+    // Hostinqin standart latin1 kodlaşdırması ə, ı, ş hərflərini "?" edir
+    $n = strtok($t, ' '); $c = q('SELECT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?', [$n])->fetchColumn();
+    if ($c !== 'utf8mb4_bin') { db()->exec("ALTER TABLE $n CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_bin"); if ($n === 'cache') q('DELETE FROM cache'); }
+  }
+  $x = 'ƏəIıİiŞşĞğÖöÜüÇç'; setting('herf', $x);
+  if (q('SELECT v FROM settings WHERE k=?', ['herf'])->fetchColumn() !== $x) throw new RuntimeException('Baza Azərbaycan hərflərini saxlamır');
 }
 function setting(string $k, ?string $v = null): ?string {
   if ($v !== null) { q('DELETE FROM settings WHERE k=?', [$k]); q('INSERT INTO settings (k,v) VALUES (?,?)', [$k, $v]); return $v; }
