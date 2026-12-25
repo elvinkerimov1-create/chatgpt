@@ -1,0 +1,20 @@
+<?php // php tests/test.php
+$db = tempnam(sys_get_temp_dir(), 'uk'); $cf = "$db.php";
+file_put_contents($cf, "<?php return ['url'=>'https://ustakod.radis.az','dsn'=>'sqlite:$db','salt'=>'x','test'=>true,'telegram_secret'=>'s'];");
+putenv("USTAKOD_CONFIG=$cf"); require __DIR__ . '/../ustakod_app/lib.php'; install(); install();
+$n = 0; function ok($c, $m) { global $n; $n++; if (!$c) { echo "XƏTA: $m\n"; exit(1); } }
+ok(count(codes()) >= 100, 'kod sayı');
+foreach ([codes(), lamps(), symptoms()] as $set) foreach ($set as $x) { ok(in_array($x['level'], ['r','y','g'], true) && $x['title'] && $x['text'] && $x['tip'], $x['id']); foreach (array_merge($x['why'], $x['do']) as $t) ok($t !== '' && $t[0] !== '@', $x['id']); foreach ($x['rel'] ?? [] as $r) ok(isset(codes()[$r]) || isset(lamps()[$r]), "{$x['id']} -> $r"); }
+foreach (['p0420'=>'P0420','0420'=>'P0420','P 0171'=>'P0171','kod p0300 cixir'=>'P0300','2015'=>'P2015','titreyir'=>null,'malibu 2015'=>null,'U0100'=>'U0100'] as $s => $w) ok(code_in((string)$s) === $w, "code_in $s");
+foreach (['maşın titrəyir'=>'titreyir','qizir'=>'qizir','MAŞIN QIZIR'=>'qizir','əyləc tutmur'=>'eylec-zeif','İşə düşmür'=>'ise-dusmur','tormoz'=>'eylec-zeif','benzin iyi'=>'benzin-iyi','kondisioner'=>'kondisioner','yağ lampası'=>'yag-tezyiqi','check engine'=>'check-engine'] as $s => $w) ok((search($s)[0]['id'] ?? '') === $w, "axtarış $s -> " . (search($s)[0]['id'] ?? '-'));
+ok(search('zzzz') === [], 'boş axtarış');
+$c = ['make'=>'A','model'=>'B','km'=>89400,'km_at'=>'2026-12-01','monthly'=>1500,'oil_km'=>84000,'oil_int'=>8000,'ins'=>'2027-01-18','insp'=>'2027-04-02'];
+ok(km_now($c, '2026-12-31') === 90900, 'km'); ok(days_to('2027-01-18', '2026-12-25') === 24, 'gün');
+$d = due($c, '2026-12-25'); ok(count($d) === 1 && $d[0][2] === 30, 'sığorta 24 gün');
+ok(due($c, '2027-01-11')[0][2] === 7 && due($c, '2027-01-17')[0][2] === 1 && due($c, '2027-01-18')[0][2] === 0, 'pillələr');
+ok(!array_filter(due($c, '2027-01-19'), fn($x) => $x[0] === 'ins'), 'keçmiş'); ok(array_values(array_filter(due($c, '2027-02-20'), fn($x) => $x[0] === 'oil'))[0][2] === 0, 'yağ');
+foreach (['https://fcm.googleapis.com/fcm/send/a'=>1,'https://web.push.apple.com/x'=>1,'http://fcm.googleapis.com/a'=>0,'https://evil.com/a'=>0,'https://fcm.googleapis.com.evil.com/'=>0,'https://fcm.googleapis.com:22/'=>0,'https://localhost/'=>0] as $u => $w) ok(push_ok($u) === (bool)$w, $u);
+[$pem, $pub] = vapid(); ok(strlen(base64_decode(strtr($pub, '-_', '+/'))) === 65, 'vapid açarı');
+for ($i = 0; $i < 300; $i++) { [$a, $b, $s] = explode('.', vapid_jwt('https://x.y', $pem)); $s = base64_decode(strtr($s, '-_', '+/')); ok(strlen($s) === 64, 'imza uzunluğu');
+  $e = ''; foreach (str_split($s, 32) as $v) { $v = ltrim($v, "\0"); if (ord($v[0]) > 127) $v = "\0$v"; $e .= "\x02" . chr(strlen($v)) . $v; } ok(openssl_verify("$a.$b", "\x30" . chr(strlen($e)) . $e, openssl_pkey_get_details(openssl_pkey_get_private($pem))['key'], OPENSSL_ALGO_SHA256) === 1, 'imza'); }
+unlink($db); unlink($cf); echo "$n yoxlama keçdi\n";
