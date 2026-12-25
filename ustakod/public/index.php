@@ -15,6 +15,8 @@ function go(string $u): never { header("Location: $u", true, 303); exit; }
 $secure = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTPS'] ?? '') === '1' || ($_SERVER['SERVER_PORT'] ?? '') === '443';
 $cookie = fn($v, $t) => setcookie('masin', $v, ['expires' => $t, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
 
+if (!$secure && !$post && str_starts_with(cfg('url'), 'https:')) { header('Location: ' . cfg('url') . $_SERVER['REQUEST_URI'], true, 301); exit; }
+if ($secure) header('Strict-Transport-Security: max-age=2592000');
 if ($post && $p === '/api/telegram') {
   if (!cfg('telegram_secret') || !hash_equals((string)cfg('telegram_secret'), $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? '')) out([], 403);
   tg_update(json_decode((string)file_get_contents('php://input'), true) ?: []); out(['ok' => true]);
