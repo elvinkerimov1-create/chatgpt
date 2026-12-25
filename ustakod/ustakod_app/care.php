@@ -198,6 +198,6 @@ function v_park(): void {
 }
 function v_offline(): void { page('İnternet yoxdur', 'İnternet yoxdur', '', '<div class="w c"><div class="q">Bu səhifə telefonda yoxdur. İnternet qayıdanda yenidən aç.</div><h2>İnternetsiz açılanlar</h2><a class="btn sos" href="/yolda">Yolda qaldım</a><div class="row"><a class="btn" href="/lampa">Lampalar</a><a class="btn" href="/elamet">Əlamətlər</a></div><p class="mut" style="margin-top:14px">Təhlükəli lampa və əlamətlərin, bir də əvvəl açdığın kodların izahı telefonda qalır.</p></div>'); }
 function offline_list(): array {
-  $v = filemtime(PUB . '/style.css') . filemtime(PUB . '/app.js'); $u = ['/', '/yolda', '/surus', '/surus.js?' . filemtime(PUB . '/surus.js'), '/park', '/lampa', '/elamet', '/offline', "/style.css?$v", "/app.js?$v", '/icon-192.png'];
+  $v = filemtime(PUB . '/style.css') . filemtime(PUB . '/app.js'); $u = ['/', '/yolda', '/surus', '/surus.js?' . filemtime(PUB . '/surus.js'), '/leaflet.js', '/leaflet.css', '/park', '/lampa', '/elamet', '/offline', "/style.css?$v", "/app.js?$v", '/icon-192.png'];
   foreach ([lamps(), symptoms()] as $s) foreach ($s as $x) if ($x['level'] === 'r') $u[] = $x['url']; return $u;
 }

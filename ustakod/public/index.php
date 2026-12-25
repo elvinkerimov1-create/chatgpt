@@ -94,7 +94,7 @@ match (true) {
   $p === '/axtar' => v_search(is_string($_GET['q'] ?? null) ? mb_substr(trim(mb_scrub($_GET['q'])), 0, 60) : ''),
   $p === '/masinim' => isset($_GET['marka']) ? v_car_vin(car()) : (me() && isset($_GET['yeni']) ? v_car(null, true) : v_car(car(), isset($_GET['duzelt']))),
   $p === '/vin' => v_vin(), $p === '/analiz' => v_analyze(), $p === '/almadan' => v_buy(), $p === '/gomruk' => v_customs(), $p === '/xerc' => v_cost(car()),
-  $p === '/xatirlat' => v_rem(car()), $p === '/servis' => v_service(car()), $p === '/yolda' => v_road(), $p === '/park' => v_park(), $p === '/surus' => v_drive(), $p === '/offline' => v_offline(),
+  $p === '/xatirlat' => v_rem(car()), $p === '/servis' => v_service(car()), $p === '/yolda' => v_road(), $p === '/park' => v_park(), $p === '/surus' => (function () { header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"); v_drive(); })(), $p === '/offline' => v_offline(),
   $n === 2 && $x[0] === 's' && preg_match('/^[0-9a-f]{16}$/', $id) && ($sc = q('SELECT * FROM cars WHERE pub=?', [$id])->fetch()) => (function () use ($sc) { header('X-Robots-Tag: noindex, nofollow'); v_service($sc, true); })(),
   $p === '/haqqinda' => v_about(is_string($_GET['s'] ?? null) ? mb_substr(mb_scrub($_GET['s']), 0, 80) : '', isset($_GET['ok'])),
   $n === 2 && $x[0] === 'kod' && isset(codes()[$id]) => detail(codes()[$id], 1),
