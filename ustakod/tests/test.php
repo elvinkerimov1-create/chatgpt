@@ -10,13 +10,14 @@ foreach ([codes(), lamps(), symptoms()] as $set) foreach ($set as $x) { ok(in_ar
 foreach (['p0420'=>'P0420','0420'=>'P0420','P 0171'=>'P0171','kod p0300 cixir'=>'P0300','2015'=>'P2015','titreyir'=>null,'malibu 2015'=>null,'U0100'=>'U0100'] as $s => $w) ok(code_in((string)$s) === $w, "code_in $s");
 foreach (['maşın titrəyir'=>'titreyir','qizir'=>'qizir','MAŞIN QIZIR'=>'qizir','əyləc tutmur'=>'eylec-zeif','İşə düşmür'=>'ise-dusmur','tormoz'=>'eylec-zeif','benzin iyi'=>'benzin-iyi','kondisioner'=>'kondisioner','yağ lampası'=>'yag-tezyiqi','check engine'=>'check-engine','tısbağa'=>'guc-az','remen səsi'=>'kemer-sesi','kolyos partladı'=>'teker-partlayib','probkada qızır'=>'tixacda-qizir','soba isitmir'=>'soba-isitmir','sükan titrəyir'=>'sukan-titreyir','çalada səs'=>'calada-tiqqilti','geri getmir'=>'geri-getmir','stop işığı yanmır'=>'stop-yanmir','təkər partladı'=>'teker-partlayib','yağ yeyir'=>'yag-yeyir','kapotdan tüstü'=>'kapotdan-tustu','duman işığı'=>'arxa-duman','adblue'=>'adblue'] as $s => $w) ok((search($s)[0]['id'] ?? '') === $w, "axtarış $s -> " . (search($s)[0]['id'] ?? '-'));
 require APP . '/views.php';
-ok(count(lamps()) === 70, 'lampa sayı ' . count(lamps())); foreach (lamps() as $x) ok(isset(ICONS[$x['icon']]) || $x['icon'] === 'abs' || str_starts_with($x['icon'], 'T:'), "ikon {$x['id']}");
+ok(count(lamps()) === 116, 'lampa sayı ' . count(lamps())); foreach (lamps() as $x) ok(isset(ICONS[$x['icon']]) || $x['icon'] === 'abs' || preg_match('~^T:[A-Z0-9/]{1,5}$~', $x['icon']), "ikon {$x['id']}");
 ok(count(symptoms()) === 75, 'əlamət sayı');
 foreach (symptoms() as $x) ok($x['group'] !== '', "bölmə {$x['id']}");
 $k = 0; foreach (file(APP . '/brands.txt', FILE_IGNORE_NEW_LINES) as $l) if ($l !== '' && $l[0] !== '#') { $k++; ok(substr_count($l, '|') === 6 && preg_match('/^[PBCU][0-3][0-9A-F]{3}\|[ryg]\|/', $l) && !str_contains($l, '||') && !str_contains($l, ';;'), "marka sətri $l"); }
 ok(count(brand_codes()) === $k, 'marka kodu təkrarı'); foreach (brand_codes() as $x) ok(!isset(codes()[$x['id']]), "ümumi kodla toqquşma {$x['id']}");
 ok(count(array_unique(array_column(all_pages(), 'url'))) === count(all_pages()), 'ünvan təkrarı'); ok(brand_codes('P1326')[0]['brand'] === 'hyundai-kia', 'P1326');
 foreach (rows('notes.txt') as $l) { [$c, $s, $t] = explode('|', $l); ok(isset(codes()[$c], brands()[$s]) && $t !== '' && isset(notes($c)[$s]), "qeyd $l"); }
+ok(search('əyləc lampası yandı')[0]['id'] === 'eylec', 'əyləc axtarışı');
 ok(str_contains(brands()['bmw']['codes']['P1519']['title'], 'VANOS'), 'BMW P1519');
 ok(search('zzzz') === [], 'boş axtarış');
 $c = ['make'=>'A','model'=>'B','km'=>89400,'km_at'=>'2026-12-01','monthly'=>1500,'oil_km'=>84000,'oil_int'=>8000,'ins'=>'2027-01-18','insp'=>'2027-04-02'];

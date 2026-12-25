@@ -35,6 +35,31 @@ const ICONS = ['home'=>'M3 11l9-8 9 8v10H3z','code'=>'M8 7l-5 5 5 5M16 7l5 5-5 5
 'turtle'=>'M4 15a7 6.500 0 0 1 13 0zM17 14c1-3 4-3 4.500-1 .3 1.500-1.500 2-4.500 2M6 15v3h2v-3M13 15v3h2v-3M8 11l2.500 1.500L13 11',
 'espoff'=>'M7 9l1.500-4h7L17 9v3H7zM9 14c-2 1 1 1.500-1 2.500M16 14c-2 1 1 1.500-1 2.500M3 3l18 18',
 'washer'=>'M3 15c3-5 15-5 18 0l-3 5H6zM12 11V8M12 8c-1-3-4-3-5 0M12 8c1-3 4-3 5 0M12 4v.1',
+'brkfl'=>'M10 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM10 8c-2 2.500-2.500 3.500-2.500 4.700a2.500 2.500 0 0 0 5 0C12.500 11.500 12 10.500 10 8zM21 6v7M21 16.500v.1',
+'brkhot'=>'M12 9a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM12 12v3M12 17v.1M8 6c-1.500-1.500 1.500-2 0-4M12 6c-1.500-1.500 1.500-2 0-4M16 6c-1.500-1.500 1.500-2 0-4',
+'suspdn'=>'M3 10l3-5h12l3 5v3H3zM12 15v6M9 18.500l3 2.500 3-2.500',
+'evhot'=>'M3 11h18v10H3zM6 11V9h3v2M15 11V9h3v2M12.500 12.500l-2.500 3.500h4l-2.500 3.500M10 6c-1.500-1.500 1.500-2 0-4M14 6c-1.500-1.500 1.500-2 0-4',
+'evlow'=>'M2 7h17v11H2zM19 10.500h2.500v4H19M5 10v5M10.500 9v3.500M10.500 15.500v.1',
+'evcold'=>'M2 10h12v10H2zM4 10V8h2.500v2M9.500 10V8H12v2M18.500 3v9M14.600 5.200l7.800 4.600M22.400 5.200l-7.800 4.600M6 15h4',
+'carlock'=>'M2 16v-4l3-5h8l2 3M2 16h8M5 16v2M13 14h8v7h-8zM14.500 14v-1.500a2.500 2.500 0 0 1 5 0V14',
+'oilmax'=>'M2 13l4-1 3 3h6l6-4-5 8H7v-6M12 9V2M9 5l3-3 3 3',
+'oilq'=>'M2 11l4-1 3 3h4l4-3-3 8H7v-6M20 6v7M20 16.500v.1',
+'oilchg'=>'M2 9l4-1 3 3h6l6-4-5 8H7V9M8 20h8M13.500 17.500L16 20l-2.500 2.500',
+'afilter'=>'M4 6h16v12H4zM8 6v12M12 6v12M16 6v12M1 12h3M20 12h3',
+'cap'=>'M4 21V4h9v17zM4 10h9M2 21h13M19 7a3 3 0 1 0 .1 0M19 9v2M19 16v4',
+'plugw'=>'M7 3v5M13 3v5M4 8h12v4a6 6 0 0 1-12 0zM10 18v4M21 8v7M21 18.500v.1',
+'avas'=>'M3 9h4l5-4v14l-5-4H3zM16 9l5 6M21 9l-5 6',
+'cup'=>'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h2a2 2 0 0 1 0 5h-2M8 6c-1.500-1.500 1.500-2 0-4M13 6c-1.500-1.500 1.500-2 0-4',
+'dist'=>'M2 19v-5l2-4h5l2 4v5zM15 8l1-3h4l1 3v4h-6zM13 19h9M15 17l-2 2 2 2M20 17l2 2-2 2',
+'radar'=>'M3 18v-4l3-6h7l3 6v4zM3 14h13M18.500 8c2 2.500 2 6 0 8.500M21 6c3 4 3 8.500 0 12.500M3 3l18 18',
+'rain'=>'M3 11a5 5 0 0 1 9-3 4 4 0 0 1 7 3zM7 14l-1.500 4M12 14l-1.500 4M17 14l-1.500 4',
+'hillw'=>'M2 20h20L22 9zM5 13l2-4h5l2 2.500M18 3v3M18 7.800v.1',
+'spoil'=>'M2 18v-4l5-1 4-5h5l4 5v5zM17 4h6M20 4v4M6 18v2M16 18v2',
+'roof'=>'M2 18v-4l5-2h13l2 2v4zM7 12l4-6M11 6c4-2 8 0 9 3M6 18v2M18 18v2',
+'diff'=>'M4 3v6M20 3v6M4 6h16M12 6v12M4 15v6M20 15v6M4 18h16M9.500 9.500l5 5M14.500 9.500l-5 5',
+'child'=>'M9 4a3 3 0 1 0 .1 0M4 20v-4a5 5 0 0 1 8-4M14 15h8v6h-8zM15.500 15v-1.500a2.500 2.500 0 0 1 5 0V15',
+'shift'=>'M12 21V4M6 10l6-6 6 6',
+'trail'=>'M2 6h13v10H2zM15 16h7M7 16a2.500 2.500 0 1 0 .1 0M5 11h7M9.500 8.500L12 11l-2.500 2.500',
 'snow'=>'M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9.500 3.500L12 6l2.500-2.500M9.500 20.500L12 18l2.500 2.500M4 10.500l3.500-1-1-3.500M20 13.500l-3.500 1 1 3.500M20 10.500l-3.500-1 1-3.500M4 13.500l3.500 1-1 3.500',
 'lane'=>'M5 20L8 4M19 20L16 4M9.500 15l1-3h3l1 3v2.500h-5zM12 4v2',
 'blind'=>'M4 18V9l2-5h5l2 5v9zM4 10h9M17 8c1.500 2 1.500 6 0 8M20 6c2.500 4 2.500 8 0 12',
@@ -53,7 +78,7 @@ const ICONS = ['home'=>'M3 11l9-8 9 8v10H3z','code'=>'M8 7l-5 5 5 5M16 7l5 5-5 5
 'plug'=>'M8 3v5M14 3v5M5 8h12v3a6 6 0 0 1-12 0zM11 17v2c0 3 7 3 8 0'];
 function icon(string $n, int $z = 24): string {
   if ($n === 'abs') return "<svg width=\"$z\" height=\"$z\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><text x=\"12\" y=\"15\" font-size=\"7.5\" font-weight=\"800\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">ABS</text></svg>";
-  if (str_starts_with($n, 'T:')) { $t = substr($n, 2); $f = [3 => 7.8, 4 => 6.6, 5 => 5.6][strlen($t)]; return "<svg width=\"$z\" height=\"$z\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"5\" width=\"21\" height=\"14\" rx=\"3\"/><text x=\"12\" y=\"" . (12 + $f * .36) . "\" font-size=\"$f\" font-weight=\"800\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">$t</text></svg>"; }
+  if (str_starts_with($n, 'T:')) { $t = substr($n, 2); $f = [1 => 10, 2 => 9.5, 3 => 7.8, 4 => 6.6, 5 => 5.6][strlen($t)]; return "<svg width=\"$z\" height=\"$z\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"5\" width=\"21\" height=\"14\" rx=\"3\"/><text x=\"12\" y=\"" . (12 + $f * .36) . "\" font-size=\"$f\" font-weight=\"800\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">$t</text></svg>"; }
   return "<svg width=\"$z\" height=\"$z\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"" . ICONS[$n] . '"/></svg>';
 }
 function badge(string $lv): string { return '<em class="' . LEVEL[$lv][0] . '">' . LEVEL[$lv][1] . '</em>'; }
