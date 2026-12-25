@@ -59,3 +59,7 @@ label.l{position:relative;margin:0;font-weight:400;cursor:pointer;border:3px sol
 label.l:has(:checked){border-color:#ffd21f;background:#3d4350}label.l:has(:focus-visible){outline:3px solid #1a5fd0;outline-offset:2px}
 label.l:has(:checked):after{content:"✓";position:absolute;top:4px;right:7px;color:#ffd21f;font-weight:800}
 .pick .g{padding-bottom:14px}.rm .lnk{margin:0;padding:10px 0}
+.sos{background:#c9211e;color:#fff;border-color:#c9211e;font-size:19px;padding:17px 10px;margin-top:0}
+.sw{margin-bottom:14px}.sw button{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:10px;padding:10px 14px;background:#f0f1f3;color:inherit;cursor:pointer}.sw [aria-pressed=true]{background:#17181c;color:#fff}
+.rem small{display:block}.rem label input{margin-top:6px}[hidden]{display:none!important}
+@media print{nav,.test,.bar a+a,.np,header .find{display:none!important}header{background:none;padding:0}body{padding:0}.s{break-inside:avoid}}

@@ -17,3 +17,11 @@ Maşının xəta kodları, panel lampaları və əlamətləri üçün Azərbayca
 - `/xerc`: xərc dəftəri, `expenses` cədvəli. Sərfiyyat tam bakdan tam baka hesablanır.
 - `/gomruk`: təxmini gömrük xərci. Dərəcə dəyişəndə `customs()` və `CUSTOMS_DATE` yenilənməlidir. İl dəyişəndə səhifə özü xəbərdarlıq göstərir.
   Yoxlanan mənbələr: rüsum və ƏDV (prayk.com, finex.az, xeber.azeri.net), aksiz (Vergi Məcəlləsi 190, marja.az, banker.az, oxu.az), yığım (customs.gov.az, NK 168), 10 il həddi (NK 94, 29.03.2023). Elektromobil hesablanmır: ƏDV haqqında mənbələr fərqlidir.
+
+## Sürücü köməkçisi (`care.php`)
+
+- `/yolda` (təcili addımlar, `ROAD`), `/park` (yer yalnız telefonda), `/xatirlat` (`REM`), `/servis` və açıq link `/s/{kod}` (qiymətsiz, noindex).
+- Bir neçə maşın: `cars.owner` əsas maşının id-sidir. Giriş, Telegram, push və şəhər əsas maşındadır, o silinəndə növbətiyə keçir.
+- Hava: Open-Meteo, açarsız. Pulsuz istifadə yalnız qeyri-kommersiya üçündür, saytda reklam və ya ödəniş olsa, ödənişli plan lazımdır. Hədlər `wx_alerts()`-dədir.
+- Server planı: `cron.php` hər səhər, `cron.php hava` hər axşam.
+- İnternetsiz rejim `sw.js`-dədir. Şəxsi səhifələr saxlanılmır. Quruluş dəyişəndə `C` adını artır.

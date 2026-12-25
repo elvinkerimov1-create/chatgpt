@@ -27,6 +27,7 @@ function install(): void {
     "visits (day DATE, visitor CHAR(32), PRIMARY KEY (day, visitor))",
     "misses (term VARCHAR(60) PRIMARY KEY, n INT)",
     "limits (day DATE, who CHAR(32), n INT, PRIMARY KEY (day, who))",
+    "reminders (id $id, car_id INT NOT NULL, kind VARCHAR(8) NOT NULL, title VARCHAR(60) NOT NULL, due DATE NULL, km INT NULL, every_mo INT NULL, every_km INT NULL)",
     "expenses (id $id, car_id INT NOT NULL, day DATE NOT NULL, kind VARCHAR(8) NOT NULL, qepik INT NOT NULL, cl INT NULL, km INT NULL, full INT NOT NULL, note VARCHAR(80) NOT NULL)",
     "cache (k CHAR(40) PRIMARY KEY, v TEXT, day DATE)",
     "settings (k VARCHAR(40) PRIMARY KEY, v TEXT)",
@@ -36,6 +37,8 @@ function install(): void {
     $n = strtok($t, ' '); $c = q('SELECT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?', [$n])->fetchColumn();
     if ($c !== 'utf8mb4_bin') { db()->exec("ALTER TABLE $n CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_bin"); if ($n === 'cache') q('DELETE FROM cache'); }
   }
+  // owner: ikinci və sonrakı maşınlar birinciyə bağlıdır; token, Telegram, push və şəhər birincidədir
+  foreach (['owner' => 'INT NULL', 'city' => 'VARCHAR(20) NULL', 'pub' => 'CHAR(16) NULL'] as $k => $t) try { q("SELECT $k FROM cars LIMIT 1"); } catch (PDOException) { db()->exec("ALTER TABLE cars ADD COLUMN $k $t"); }
   $x = 'ƏəIıİiŞşĞğÖöÜüÇç'; setting('herf', $x);
   if (q('SELECT v FROM settings WHERE k=?', ['herf'])->fetchColumn() !== $x) throw new RuntimeException('Baza Azərbaycan hərflərini saxlamır');
 }
@@ -109,9 +112,14 @@ function allow(int $max = 60): bool {
   q('INSERT IGNORE INTO limits (day,who,n) VALUES (?,?,0)', $a); q('UPDATE limits SET n=n+1 WHERE day=? AND who=?', $a);
   return (int)q('SELECT n FROM limits WHERE day=? AND who=?', $a)->fetchColumn() <= $max;
 }
-function car(): ?array {
+function me(): ?array { // cookie sahibinin əsas qeydi
   $t = $_COOKIE['masin'] ?? ''; if (!is_string($t) || !preg_match('/^[0-9a-f]{48}$/', $t)) return null;
   return q('SELECT * FROM cars WHERE token=?', [hash('sha256', $t)])->fetch() ?: null;
+}
+function cars(array $me): array { return q('SELECT * FROM cars WHERE id=? OR owner=? ORDER BY id', [$me['id'], $me['id']])->fetchAll(); }
+function car(): ?array { // seçilmiş maşın
+  if (!($me = me())) return null; $s = $_COOKIE['secim'] ?? ''; if (!is_string($s) || !ctype_digit($s) || strlen($s) > 9) return $me;
+  return q('SELECT * FROM cars WHERE id=? AND (id=? OR owner=?)', [(int)$s, $me['id'], $me['id']])->fetch() ?: $me;
 }
 function days_to(?string $d, string $today): ?int { return $d ? (int)round((strtotime("$d 12:00 UTC") - strtotime("$today 12:00 UTC")) / 86400) : null; }
 function km_now(array $c, string $today): int { return (int)$c['km'] + (int)round(max(0, days_to($today, (string)$c['km_at'])) * (int)$c['monthly'] / 30); }
@@ -160,7 +168,7 @@ function tg_update(array $u): void {
     $c = q('SELECT * FROM cars WHERE tg_code=?', [$x[1]])->fetch();
     if (!$c) { $say('Bu link artıq istifadə olunub. Saytda "Telegram-a qoş" düyməsini yenidən bas: ' . cfg('url') . '/masinim'); return; }
     q('UPDATE cars SET chat_id=?, tg_code=? WHERE id=?', [$chat, bin2hex(random_bytes(8)), $c['id']]);
-    $say("Hazırdır! {$c['make']} {$c['model']} üçün yağ, sığorta və texniki baxış xatırlatmaları bura gələcək.\n\nDayandırmaq üçün: /stop");
+    $say("Hazırdır! {$c['make']} {$c['model']} üçün xatırlatmalar bura gələcək. Hava xəbərdarlığı üçün saytda şəhərini seç.\n\nDayandırmaq üçün: /stop");
   } elseif ($text === '/stop') { q('UPDATE cars SET chat_id=NULL WHERE chat_id=?', [$chat]); $say('Xatırlatmalar dayandırıldı.'); }
   else $say('Xatırlatma qurmaq üçün: ' . cfg('url') . '/masinim');
 }

@@ -189,7 +189,7 @@ function v_customs(): void {
 }
 
 /* ---------- 4. Xərc və yanacaq dəftəri ---------- */
-const KINDS = ['fuel' => 'Yanacaq', 'oil' => 'Yağ dəyişmə', 'fix' => 'Təmir', 'part' => 'Ehtiyat hissəsi', 'tyre' => 'Təkər', 'wash' => 'Yuma', 'ins' => 'Sığorta', 'tax' => 'Cərimə və vergi', 'park' => 'Dayanacaq və yol', 'other' => 'Başqa'];
+const KINDS = ['fuel' => 'Yanacaq', 'oil' => 'Yağ dəyişmə', 'fix' => 'Təmir', 'part' => 'Ehtiyat hissəsi', 'tyre' => 'Təkər', 'care' => 'Texniki qulluq', 'wash' => 'Yuma', 'ins' => 'Sığorta', 'tax' => 'Cərimə və vergi', 'park' => 'Dayanacaq və yol', 'other' => 'Başqa'];
 function money(int $q): string { return number_format($q / 100, $q % 100 ? 2 : 0, ',', ' ') . ' manat'; }
 /** Tam bakdan tam baka: aralıqda vurulan litr / gedilən km. @return ?array{avg:float,last:float,km:int} */
 function fuel_use(array $rows): ?array {
@@ -210,7 +210,7 @@ function cost_post(array $c): void {
   if ($err) { http_response_code(422); v_cost($c, $in, $err); return; }
   $km = $in['km'] === '' ? null : (int)$in['km'];
   q('INSERT INTO expenses (car_id,day,kind,qepik,cl,km,full,note) VALUES (?,?,?,?,?,?,?,?)', [$c['id'], $in['day'], $in['kind'], (int)round($sum * 100), $l === '' ? null : (int)round($l * 100), $km, $in['kind'] === 'fuel' ? $in['full'] : 0, $in['note']]);
-  if ($km && $km >= (int)$c['km'] && $in['day'] >= $c['km_at'] && $in['day'] <= $today) q('UPDATE cars SET km=?,km_at=? WHERE id=?', [$km, $in['day'], $c['id']]);
+  if ($km) km_set($c, $km, $in['day']);
   if ($km && $in['kind'] === 'oil' && $c['oil_int'] && $km >= (int)$c['oil_km']) q('UPDATE cars SET oil_km=? WHERE id=?', [$km, $c['id']]);
   go('/xerc');
 }
@@ -228,8 +228,8 @@ function v_cost(?array $c, array $in = [], array $err = []): void {
   $b .= '<h2>Yeni xərc</h2><form method="post" action="/xerc" id="cost"><label for="x-kind">Nə üçün?</label><select id="x-kind" name="kind">' . implode('', array_map(fn($k, $t) => "<option value=\"$k\"" . ($k === $v['kind'] ? ' selected' : '') . ">$t</option>", array_keys(KINDS), KINDS)) . '</select><div class="two">' . $f('sum', 'Məbləğ, manat', 'inputmode="decimal" required maxlength="10"') . $f('litr', 'Neçə litr?', 'inputmode="decimal" maxlength="7"') . $f('km', 'Yürüş, km', 'inputmode="numeric" maxlength="9" placeholder="' . km_now($c, date('Y-m-d')) . '"') . $f('day', 'Tarix', 'required', 'date') . '</div><div data-f="full"><label class="ck"><input type="checkbox" name="full" value="1"' . ($v['full'] ? ' checked' : '') . '><span>Bakı tam doldurdum</span></label></div>' . $f('note', 'Qeyd (istəyə bağlı)', 'maxlength="80"') . '<button class="btn k">Əlavə et</button></form><p class="mut" style="margin-top:10px">Yürüş yazsan, “Maşınım” səhifəsindəki yürüş də yenilənir. Yağ dəyişmədə yağ xatırlatması da yenidən hesablanır.</p>';
   if ($rows) {
     $b .= '<h2>Aylar üzrə</h2>'; $top = max($mon) ?: 1; $n = 0; foreach ($mon as $k => $x) { if ($n++ >= 6) break; $b .= meter(AY[(int)substr($k, 5)] . ' ' . substr($k, 0, 4), money($x), 100 * $x / $top, ''); }
-    $b .= '<h2>Son bir ildə nəyə gedib?</h2>'; foreach ($kind as $k => $x) $b .= '<div class="s"><span>' . KINDS[$k] . '</span><b>' . money($x) . '</b></div>';
-    $li = fn($r) => '<div class="s"><span><b>' . KINDS[$r['kind']] . '</b>, ' . money((int)$r['qepik']) . '<small class="mut">' . h(implode(' · ', array_filter([date('d.m.Y', strtotime($r['day'])), $r['cl'] ? str_replace('.', ',', (string)($r['cl'] / 100)) . ' l' . ($r['full'] ? ', tam bak' : '') : '', $r['km'] ? num((int)$r['km']) . ' km' : '', $r['note']]))) . '</small></span><form method="post" action="/xerc/sil" class="rm"><button class="lnk" name="id" value="' . $r['id'] . '" aria-label="' . KINDS[$r['kind']] . ' qeydini sil">Sil</button></form></div>';
+    $b .= '<h2>Son bir ildə nəyə gedib?</h2>'; foreach ($kind as $k => $x) if ($x) $b .= '<div class="s"><span>' . KINDS[$k] . '</span><b>' . money($x) . '</b></div>';
+    $li = fn($r) => '<div class="s"><span><b>' . KINDS[$r['kind']] . '</b>' . ((int)$r['qepik'] ? ', ' . money((int)$r['qepik']) : '') . '<small class="mut">' . h(implode(' · ', array_filter([date('d.m.Y', strtotime($r['day'])), $r['cl'] ? str_replace('.', ',', (string)($r['cl'] / 100)) . ' l' . ($r['full'] ? ', tam bak' : '') : '', $r['km'] ? num((int)$r['km']) . ' km' : '', $r['note']]))) . '</small></span><form method="post" action="/xerc/sil" class="rm"><button class="lnk" name="id" value="' . $r['id'] . '" aria-label="' . KINDS[$r['kind']] . ' qeydini sil">Sil</button></form></div>';
     $b .= '<h2>Qeydlər</h2>' . implode('', array_map($li, array_slice($rows, 0, 15))); if (count($rows) > 15) $b .= '<details><summary><span><b>Köhnə qeydlər</b></span><i>' . (min(count($rows), 300) - 15) . '</i></summary>' . implode('', array_map($li, array_slice($rows, 15, 285))) . '</details>';
   }
   page('Xərc və yanacaq dəftəri', 'Xərc dəftəri', trim("{$c['make']} {$c['model']}"), $b . '</div>', 4);

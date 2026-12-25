@@ -65,4 +65,38 @@ for (const d of document.querySelectorAll('.pick')) {
 
 const cost = $('#cost');
 if (cost) { const f = () => { for (const n of ['litr', 'full']) $(`[data-f="${n}"]`, cost).hidden = cost.kind.value !== 'fuel'; }; cost.kind.onchange = f; f(); }
+
+const rem = $('#rem');
+if (rem) { const f = first => { const o = rem.kind.selectedOptions[0]; $('#hint').textContent = o.dataset.hint; $('[data-f=title]', rem).hidden = rem.kind.value !== 'other'; if (!first) rem.mo.value = o.dataset.mo; }; rem.kind.onchange = () => f(); f(true); }
+const pr = $('[data-print]'); if (pr) pr.onclick = () => print();
+
+// Yer yalnız telefonda oxunur, serverə göndərilmir
+const where = st => new Promise((ok, no) => {
+  if (!navigator.geolocation) return no('Bu brauzer yeri göstərə bilmir.');
+  st.textContent = 'Yer axtarılır…';
+  navigator.geolocation.getCurrentPosition(p => { st.textContent = ''; ok({ la: p.coords.latitude.toFixed(5), lo: p.coords.longitude.toFixed(5), m: Math.round(p.coords.accuracy) }); },
+    e => no(e.code === 1 ? 'Yerə icazə verilməyib. Telefonun ayarlarında brauzerə icazə ver.' : 'Yer tapılmadı. Açıq yerə çıx və yenidən yoxla.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 });
+});
+const loc = $('#loc');
+if (loc) loc.querySelector('button').onclick = async () => {
+  const st = $('[role=status]', loc);
+  try {
+    const g = await where(st), t = `${loc.dataset.text} Yerim: https://maps.google.com/?q=${g.la},${g.lo} (dəqiqlik təxminən ${g.m} m)`, e = encodeURIComponent(t);
+    $('#loc-t').textContent = t; $('[data-wa]', loc).href = 'https://wa.me/?text=' + e; $('[data-sms]', loc).href = 'sms:?&body=' + e; $('div[hidden]', loc)?.removeAttribute('hidden');
+  } catch (e) { st.textContent = e; }
+};
+const when = t => { const d = new Date(t), z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}.${z(d.getMonth() + 1)}, ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const park = $('#park');
+if (park) {
+  const st = $('[role=status]', park), read = () => { try { return JSON.parse(localStorage.getItem('park')); } catch { return null; } };
+  const show = () => { const s = read(); $('[data-off]', park).hidden = !!s; $('[data-on]', park).hidden = !s; if (!s) return;
+    $('[data-info]', park).textContent = when(s.t) + (s.n ? ' · ' + s.n : '') + (s.la ? ` · dəqiqlik ${s.m} m` : '');
+    $('[data-go]', park).hidden = !s.la; $('[data-go]', park).href = /iPhone|iPad/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${s.la},${s.lo}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}&travelmode=walking`; };
+  const keep = s => { try { localStorage.setItem('park', JSON.stringify({ t: Date.now(), n: $('#p-note').value.trim(), ...s })); show(); } catch { st.textContent = 'Brauzer yadda saxlamağa icazə vermir.'; } };
+  $('[data-save]', park).onclick = async () => { try { keep(await where(st)); } catch (e) { if ($('#p-note').value.trim()) keep({}); st.textContent = e + ($('#p-note').value.trim() ? ' Yalnız qeydin saxlanıldı.' : ' Yeri qeyddə yazıb da saxlaya bilərsən.'); } };
+  $('[data-del]', park).onclick = () => { localStorage.removeItem('park'); $('#p-note').value = ''; st.textContent = ''; show(); };
+  show();
+}
+if (location.hash) try { const d = $(location.hash); if (d && d.tagName === 'DETAILS') d.open = true; } catch {}
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
