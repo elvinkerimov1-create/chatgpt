@@ -27,6 +27,8 @@ function install(): void {
     "visits (day DATE, visitor CHAR(32), PRIMARY KEY (day, visitor))",
     "misses (term VARCHAR(60) PRIMARY KEY, n INT)",
     "limits (day DATE, who CHAR(32), n INT, PRIMARY KEY (day, who))",
+    "cams (id $id, lat INT NOT NULL, lon INT NOT NULL, dir INT NOT NULL, day DATE NOT NULL)",
+    "cam_votes (id $id, cam_id INT NOT NULL, voter CHAR(64) NOT NULL, yes INT NOT NULL, lim INT NULL, day DATE NOT NULL, UNIQUE (cam_id, voter))",
     "reminders (id $id, car_id INT NOT NULL, kind VARCHAR(8) NOT NULL, title VARCHAR(60) NOT NULL, due DATE NULL, km INT NULL, every_mo INT NULL, every_km INT NULL)",
     "expenses (id $id, car_id INT NOT NULL, day DATE NOT NULL, kind VARCHAR(8) NOT NULL, qepik INT NOT NULL, cl INT NULL, km INT NULL, full INT NOT NULL, note VARCHAR(80) NOT NULL)",
     "cache (k CHAR(40) PRIMARY KEY, v TEXT, day DATE)",

@@ -3,7 +3,7 @@ declare(strict_types=1);
 const PUB = __DIR__;
 $f = __DIR__ . strtok($_SERVER['REQUEST_URI'], '?');
 if (PHP_SAPI === 'cli-server' && is_file($f)) return false;
-$app = dirname(__DIR__) . '/ustakod_app'; require "$app/lib.php"; require "$app/vin.php"; require "$app/views.php"; require "$app/tools.php"; require "$app/care.php";
+$app = dirname(__DIR__) . '/ustakod_app'; require "$app/lib.php"; require "$app/vin.php"; require "$app/views.php"; require "$app/tools.php"; require "$app/care.php"; require "$app/drive.php";
 ini_set('display_errors', '0');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 header('X-Content-Type-Options: nosniff'); header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -41,6 +41,10 @@ if ($post) {
       $c = me(); $e = $s('endpoint', 1001); if (!$c || !push_ok($e)) out(['error' => 'uyğun deyil'], 400);
       q('DELETE FROM push WHERE hash=?', [hash('sha256', $e)]); q('INSERT INTO push (hash,car_id,endpoint) VALUES (?,?,?)', [hash('sha256', $e), $c['id'], $e]);
       q('UPDATE cars SET last_msg=? WHERE id=?', ['Bildirişlər açıqdır. Vaxt yaxınlaşanda buradan xəbər verəcəyik.', $c['id']]); out(['ok' => push_send((int)$c['id'])]);
+    case '/api/kamera': $u = cam_me(true, $secure); $id = (int)$s('id', 9);
+      if (!$id) ($id = cam_add($s('la', 12), $s('lo', 12), $s('dir', 6), $u)) ? out(['id' => $id]) : out(['error' => 'yer'], 400);
+      if (!q('SELECT 1 FROM cams WHERE id=?', [$id])->fetchColumn()) out(['error' => 'yoxdur'], 404);
+      if ($s('yox') === '1') { cam_vote($id, $u, 0); out(['ok' => true]); } cam_lim($id, $u, (int)$s('lim', 3)) ? out(['ok' => true]) : out(['error' => 'hədd'], 400);
     case '/vin': header('Cache-Control: no-store'); v_vin($s('vin', 60)); exit;
     case '/analiz': analyze_post(); exit;
     case '/almadan': buy_post(); exit;
@@ -73,7 +77,8 @@ if ($post) {
 }
 if ($setup) { v_connect(); exit; }
 if ($p === '/api/mesaj') out(['text' => me()['last_msg'] ?? 'Maşının üçün xatırlatma var.']);
-if ($p === '/sitemap.xml') { header('Content-Type: application/xml'); echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach (array_merge(['/', '/yolda', '/park', '/kod', '/lampa', '/elamet', '/analiz', '/almadan', '/gomruk', '/vin', '/haqqinda'], array_map(fn($k) => "/marka/$k", array_keys(brands())), array_column(all_pages(), 'url')) as $u) echo '<url><loc>', h(cfg('url') . $u), '</loc></url>'; echo '</urlset>'; exit; }
+if ($p === '/api/kamera') out(cams(cam_me()));
+if ($p === '/sitemap.xml') { header('Content-Type: application/xml'); echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach (array_merge(['/', '/yolda', '/surus', '/park', '/kod', '/lampa', '/elamet', '/analiz', '/almadan', '/gomruk', '/vin', '/haqqinda'], array_map(fn($k) => "/marka/$k", array_keys(brands())), array_column(all_pages(), 'url')) as $u) echo '<url><loc>', h(cfg('url') . $u), '</loc></url>'; echo '</urlset>'; exit; }
 if ($p === '/hesabat') {
   header('Cache-Control: no-store'); header('X-Robots-Tag: noindex');
   if (!cfg('admin_pass_hash') || ($_SERVER['PHP_AUTH_USER'] ?? '') !== 'admin' || !allow(200) || !password_verify($_SERVER['PHP_AUTH_PW'] ?? '', cfg('admin_pass_hash'))) { header('WWW-Authenticate: Basic realm="UstaKod"'); v_msg(401, 'Giriş', 'Parol lazımdır.'); exit; }
@@ -89,7 +94,7 @@ match (true) {
   $p === '/axtar' => v_search(is_string($_GET['q'] ?? null) ? mb_substr(trim(mb_scrub($_GET['q'])), 0, 60) : ''),
   $p === '/masinim' => isset($_GET['marka']) ? v_car_vin(car()) : (me() && isset($_GET['yeni']) ? v_car(null, true) : v_car(car(), isset($_GET['duzelt']))),
   $p === '/vin' => v_vin(), $p === '/analiz' => v_analyze(), $p === '/almadan' => v_buy(), $p === '/gomruk' => v_customs(), $p === '/xerc' => v_cost(car()),
-  $p === '/xatirlat' => v_rem(car()), $p === '/servis' => v_service(car()), $p === '/yolda' => v_road(), $p === '/park' => v_park(), $p === '/offline' => v_offline(),
+  $p === '/xatirlat' => v_rem(car()), $p === '/servis' => v_service(car()), $p === '/yolda' => v_road(), $p === '/park' => v_park(), $p === '/surus' => v_drive(), $p === '/offline' => v_offline(),
   $n === 2 && $x[0] === 's' && preg_match('/^[0-9a-f]{16}$/', $id) && ($sc = q('SELECT * FROM cars WHERE pub=?', [$id])->fetch()) => (function () use ($sc) { header('X-Robots-Tag: noindex, nofollow'); v_service($sc, true); })(),
   $p === '/haqqinda' => v_about(is_string($_GET['s'] ?? null) ? mb_substr(mb_scrub($_GET['s']), 0, 80) : '', isset($_GET['ok'])),
   $n === 2 && $x[0] === 'kod' && isset(codes()[$id]) => detail(codes()[$id], 1),

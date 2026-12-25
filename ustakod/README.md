@@ -25,3 +25,9 @@ Maşının xəta kodları, panel lampaları və əlamətləri üçün Azərbayca
 - Hava: Open-Meteo, açarsız. Pulsuz istifadə yalnız qeyri-kommersiya üçündür, saytda reklam və ya ödəniş olsa, ödənişli plan lazımdır. Hədlər `wx_alerts()`-dədir.
 - Server planı: `cron.php` hər səhər, `cron.php hava` hər axşam.
 - İnternetsiz rejim `sw.js`-dədir. Şəxsi səhifələr saxlanılmır. Quruluş dəyişəndə `C` adını artır.
+
+## Sürüş rejimi (`drive.php`, `public/surus.js`)
+
+- `/surus` səhifəsi kamera siyahısını bütöv yükləyir, məsafəni telefonda hesablayır. Sürücünün yeri serverə getmir.
+- Kameranı sürücülər əlavə edir. Son 7 səsdə fərq `CAM_MIN` olanda hamıya görünür. 150 m içində və eyni istiqamətdə olan qeydlər birləşir.
+- Başqa saytın bazası sahibinin yazılı icazəsi olmadan əlavə edilmir.

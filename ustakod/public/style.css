@@ -63,3 +63,6 @@ label.l:has(:checked):after{content:"✓";position:absolute;top:4px;right:7px;co
 .sw{margin-bottom:14px}.sw button{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:10px;padding:10px 14px;background:#f0f1f3;color:inherit;cursor:pointer}.sw [aria-pressed=true]{background:#17181c;color:#fff}
 .rem small{display:block}.rem label input{margin-top:6px}[hidden]{display:none!important}
 @media print{nav,.test,.bar a+a,.np,header .find{display:none!important}header{background:none;padding:0}body{padding:0}.s{break-inside:avoid}}
+.spd{text-align:center;padding:4px 0 10px}.spd b{font-size:96px;line-height:1;font-variant-numeric:tabular-nums}.spd span{display:block;color:#5c6068}
+.cam{text-align:center;font-weight:700;font-size:21px;padding:20px 12px;border-radius:14px;background:#f0f1f3}.cam.on{background:#ffd21f;color:#17181c}.cam.bad{background:#c9211e;color:#fff}
+.drv header p,.drv .test{display:none}.drv [data-add]{padding:22px 10px;font-size:19px}
