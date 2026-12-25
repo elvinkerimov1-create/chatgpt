@@ -6,9 +6,11 @@ $n = 0; function ok($c, $m) { global $n; $n++; if (!$c) { echo "XƏTA: $m\n"; ex
 ok(count(codes()) === 849 && count(array_filter(codes(), fn($x) => !$x['extra'])) === MAIN_CODES, 'kod sayı');
 ok(count(rows('codes.txt')) + count(rows('codes-extra.txt')) === 849 + count(array_filter(rows('codes.txt'), fn($l) => $l[0] === '@')), 'təkrar kod');
 ok(!preg_match('/\x{0307}|  |\.\./u', file_get_contents(APP . '/codes-extra.txt')), 'mətn təmizliyi');
-foreach ([codes(), lamps(), symptoms()] as $set) foreach ($set as $x) { ok(in_array($x['level'], ['r','y','g'], true) && $x['title'] && $x['text'] && $x['tip'], $x['id']); foreach (array_merge($x['why'], $x['do']) as $t) ok($t !== '' && $t[0] !== '@', $x['id']); foreach ($x['rel'] ?? [] as $r) ok(isset(codes()[$r]) || isset(lamps()[$r]), "{$x['id']} -> $r"); }
+foreach ([codes(), lamps(), symptoms()] as $set) foreach ($set as $x) { ok(in_array($x['level'], ['r','y','g','i'], true) && $x['title'] && $x['text'] && $x['tip'], $x['id']); foreach (array_merge($x['why'], $x['do']) as $t) ok($t !== '' && $t[0] !== '@', $x['id']); foreach ($x['rel'] ?? [] as $r) ok(isset(codes()[$r]) || isset(lamps()[$r]), "{$x['id']} -> $r"); }
 foreach (['p0420'=>'P0420','0420'=>'P0420','P 0171'=>'P0171','kod p0300 cixir'=>'P0300','2015'=>'P2015','titreyir'=>null,'malibu 2015'=>null,'U0100'=>'U0100'] as $s => $w) ok(code_in((string)$s) === $w, "code_in $s");
-foreach (['maşın titrəyir'=>'titreyir','qizir'=>'qizir','MAŞIN QIZIR'=>'qizir','əyləc tutmur'=>'eylec-zeif','İşə düşmür'=>'ise-dusmur','tormoz'=>'eylec-zeif','benzin iyi'=>'benzin-iyi','kondisioner'=>'kondisioner','yağ lampası'=>'yag-tezyiqi','check engine'=>'check-engine'] as $s => $w) ok((search($s)[0]['id'] ?? '') === $w, "axtarış $s -> " . (search($s)[0]['id'] ?? '-'));
+foreach (['maşın titrəyir'=>'titreyir','qizir'=>'qizir','MAŞIN QIZIR'=>'qizir','əyləc tutmur'=>'eylec-zeif','İşə düşmür'=>'ise-dusmur','tormoz'=>'eylec-zeif','benzin iyi'=>'benzin-iyi','kondisioner'=>'kondisioner','yağ lampası'=>'yag-tezyiqi','check engine'=>'check-engine','tısbağa'=>'guc-az','duman işığı'=>'arxa-duman','adblue'=>'adblue'] as $s => $w) ok((search($s)[0]['id'] ?? '') === $w, "axtarış $s -> " . (search($s)[0]['id'] ?? '-'));
+require APP . '/views.php';
+ok(count(lamps()) === 70, 'lampa sayı ' . count(lamps())); foreach (lamps() as $x) ok(isset(ICONS[$x['icon']]) || $x['icon'] === 'abs' || str_starts_with($x['icon'], 'T:'), "ikon {$x['id']}");
 ok(search('zzzz') === [], 'boş axtarış');
 $c = ['make'=>'A','model'=>'B','km'=>89400,'km_at'=>'2026-12-01','monthly'=>1500,'oil_km'=>84000,'oil_int'=>8000,'ins'=>'2027-01-18','insp'=>'2027-04-02'];
 ok(km_now($c, '2026-12-31') === 90900, 'km'); ok(days_to('2027-01-18', '2026-12-25') === 24, 'gün');

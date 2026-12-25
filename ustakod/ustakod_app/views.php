@@ -1,15 +1,59 @@
 <?php
 declare(strict_types=1);
-const LEVEL = ['r' => ['red', 'Dayan', 'Sürməyə davam etmə'], 'y' => ['yel', 'Ustaya get', 'Tezliklə yoxlat'], 'g' => ['grn', 'Təcili deyil', 'Vaxt tapanda yoxlat']];
+const LEVEL = ['r' => ['red', 'Dayan', 'Sürməyə davam etmə'], 'y' => ['yel', 'Ustaya get', 'Tezliklə yoxlat'], 'g' => ['grn', 'Təcili deyil', 'Vaxt tapanda yoxlat'], 'i' => ['inf', 'Məlumat', 'Adətən nasazlıq deyil']];
 const ICONS = ['home'=>'M3 11l9-8 9 8v10H3z','code'=>'M8 7l-5 5 5 5M16 7l5 5-5 5','lamp'=>'M12 3a6 6 0 0 1 4 10.5V16H8v-2.5A6 6 0 0 1 12 3zM9 20h6','sym'=>'M3 12h4l3-8 4 16 3-8h4','car'=>'M3 17v-5l3-6h12l3 6v5zM3 12h18M7 17v2M17 17v2',
 'find'=>'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21','eng'=>'M6 9h3V6h6M12 6v3h4l2 3h3v6h-3l-2 2H9l-3-3H3v-5h3zM10 6H8','oil'=>'M2 10l4-1 3 3h6l6-4-5 9H7v-6M10 12V9M8 9h4M21 13v1',
 'temp'=>'M10 14V4h3v10a3 3 0 1 1-3 0zM13 6h4M13 9h4M2 20c2-2 3 0 5 0M17 20c2-2 3 0 5 0','bat'=>'M3 7h18v12H3zM6 7V4h3v3M15 7V4h3v3M6 13h4M14 13h4M16 11v4','brk'=>'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 8v5M12 16v.1M3 6a11 11 0 0 0 0 12M21 6a11 11 0 0 1 0 12',
 'tyre'=>'M7 4c-5 5-4 10-1 14h12c3-4 4-9-1-14M12 7v6M12 16v.1M8 18v2M12 18v2M16 18v2','fuel'=>'M4 21V4h10v17zM4 10h10M14 12h3v5a2 2 0 0 0 4 0V9l-3-3M2 21h14','esp'=>'M6 13l2-5h8l2 5v3H6zM8 19c-2 1 1 2-1 3M17 19c-2 1 1 2-1 3',
 'beam'=>'M10 5c-10 0-10 14 0 14 3-4 3-10 0-14zM15 6h6M15 10h6M15 14h6M15 18h6','low'=>'M10 5c-10 0-10 14 0 14 3-4 3-10 0-14zM15 6l6 2M15 10l6 2M15 14l6 2M15 18l6 2','turn'=>'M2 12l7-6v4h6V6l7 6-7 6v-4H9v4z',
 'air'=>'M8 4a2 2 0 1 0 .1 0M6 10v7h6l3 4M17 8a4 4 0 1 0 .1 0M9 11l4 2','belt'=>'M12 3a2.500 2.500 0 1 0 .1 0M7 21v-8a5 5 0 0 1 10 0v8M8 11l8 8','steer'=>'M10 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM2 12h6M12 12h6M10 14v6M21.500 7v7M21.500 18v.1',
-'door'=>'M9 5h6l1 4v10H8V9zM8 10L3 14M16 10l5 4M8 13h8','glow'=>'M2 12h4c0-6 6-6 6 0s-5 5-3 0 9-6 9 0h4','pad'=>'M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM4 5a11 11 0 0 0-2 7M4 19a11 11 0 0 1-2-7M20 5a11 11 0 0 1 2 7M20 19a11 11 0 0 0 2-7','serv'=>'M15 4a5 5 0 0 0-5 7l-7 7 3 3 7-7a5 5 0 0 0 7-6l-3 3-3-1-1-3 3-3z','key'=>'M7 9a4 4 0 1 0 .1 0M11 13h11v4M18 13v3'];
+'door'=>'M9 5h6l1 4v10H8V9zM8 10L3 14M16 10l5 4M8 13h8','glow'=>'M2 12h4c0-6 6-6 6 0s-5 5-3 0 9-6 9 0h4','pad'=>'M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM4 5a11 11 0 0 0-2 7M4 19a11 11 0 0 1-2-7M20 5a11 11 0 0 1 2 7M20 19a11 11 0 0 0 2-7','serv'=>'M15 4a5 5 0 0 0-5 7l-7 7 3 3 7-7a5 5 0 0 0 7-6l-3 3-3-1-1-3 3-3z','key'=>'M7 9a4 4 0 1 0 .1 0M11 13h11v4M18 13v3',
+'park'=>'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM10.5 15.5v-7h2.200a2 2 0 0 1 0 4.200h-2.200M3 6a11 11 0 0 0 0 12M21 6a11 11 0 0 1 0 12',
+'parkw'=>'M10 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM8.500 15.500v-7h2.200a2 2 0 0 1 0 4.200H8.500M21 7v7M21 17.500v.1',
+'warn'=>'M12 3.500L22 20H2zM12 9.500v5M12 17.200v.1',
+'hazard'=>'M12 3L22 20H2zM12 9.500L16.500 17h-9z',
+'gear'=>'M12 6.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM12 6.500V3M12 21v-3.500M6.500 12H3M21 12h-3.500M8.100 8.100L5.600 5.600M18.400 18.400l-2.500-2.500M15.900 8.100l2.500-2.500M5.600 18.400l2.500-2.500M12 9.500v3M12 14.800v.1',
+'gtemp'=>'M12 6.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM12 6.500V3M12 21v-3.500M6.500 12H3M21 12h-3.500M8.100 8.100L5.600 5.600M18.400 18.400l-2.500-2.500M15.900 8.100l2.500-2.500M5.600 18.400l2.500-2.500M12 9v3.500M12 14a.6.6 0 1 0 .1 0',
+'evwarn'=>'M2 17v-4l3-6h9l3 5v5zM10.500 8l-3 4h3.500l-2.500 4M21 7v6M21 16.500v.1',
+'hood'=>'M3 18v-4l4-2h11l3 3v3zM7 12L14 4l5 2M6 18v2M18 18v2',
+'trunk'=>'M3 18v-5l3-1 3-4h6l3 4M3 18h18v-5M18 12l3-8M7 18v2M17 18v2',
+'cat'=>'M2 14h4l2-3h8l2 3h4M6 14l2 3h8l2-3M9 8c-1.500-2 1.500-2 0-4M12 8c-1.500-2 1.500-2 0-4M15 8c-1.500-2 1.500-2 0-4',
+'oillvl'=>'M2 8l4-1 3 3h6l6-4-5 7H7V8M3 18c2-2 4 2 6 0s4 2 6 0 4 2 6 0',
+'coollvl'=>'M4 5v14h16V5M10 4h4M12 4v7M4 13c2-2 3 2 5 0s4 2 6 0 3 1 5 0',
+'dpf'=>'M2 12h3M19 12h3M5 7h14v10H5zM9 10v.1M12 10v.1M15 10v.1M10.500 12.300v.1M13.500 12.300v.1M9 14.500v.1M12 14.500v.1M15 14.500v.1',
+'adblue'=>'M3 20h18M4 20v-7h10l3 3v4M9 3c-2 3-3 4-3 5.500a3 3 0 0 0 6 0C12 7 11 6 9 3zM19 4v5M17 7l2 2 2-2',
+'fuelwater'=>'M3 20V4h8v16zM3 9h8M17 4c-2 3-3 4-3 5.500a3 3 0 0 0 6 0C20 8 19 7 17 4zM14 17c1.500-1.500 2.500 1.500 4 0s2 1 3 0',
+'ffilter'=>'M4 21V4h9v17zM4 9h9M2 21h13M17 5h5l-1.500 3v5h-2V8z',
+'airoff'=>'M7 4a2 2 0 1 0 .1 0M5 10v7h6l3 4M16 8a4 4 0 1 0 .1 0M3 3l18 18',
+'susp'=>'M3 11l3-5h12l3 5v3H3zM8 17h8M8 20h8M12 14v3',
+'crash'=>'M2 16v-4l2-4h5l2 4v4zM22 16v-4l-2-4h-3M14 6l-1.500 4H16l-2 4',
+'bulb'=>'M10 3a6 6 0 0 0-3.500 10.800V17h7v-3.200A6 6 0 0 0 10 3zM8 20h4M20 6v7M20 16.500v.1',
+'lampadj'=>'M9 5c-8 0-8 14 0 14 2.500-4 2.500-10 0-14zM14 9l4 1.500M14 14l4 1.500M21 6v12M19.500 7.500L21 6l1.500 1.500M19.500 16.500L21 18l1.500-1.500',
+'keyno'=>'M7 9a4 4 0 1 0 .1 0M11 13h9v4M16 13v3M20 4v4M20 10v.1',
+'keybat'=>'M6 11a3.500 3.500 0 1 0 .1 0M9.500 14.500H16v3M13 16h5v4M12 4h8v5h-8zM20 5.500h1.500v2H20',
+'steerlock'=>'M9 4a7 7 0 1 0 0 14A7 7 0 0 0 9 4zM9 9.500a1.500 1.500 0 1 0 .1 0M2 11h5.500M10.500 11H16M9 12.500V18M15 17h7v5h-7zM16.500 17v-1.500a2 2 0 0 1 4 0V17',
+'turtle'=>'M4 15a7 6.500 0 0 1 13 0zM17 14c1-3 4-3 4.500-1 .3 1.500-1.500 2-4.500 2M6 15v3h2v-3M13 15v3h2v-3M8 11l2.500 1.500L13 11',
+'espoff'=>'M7 9l1.500-4h7L17 9v3H7zM9 14c-2 1 1 1.500-1 2.500M16 14c-2 1 1 1.500-1 2.500M3 3l18 18',
+'washer'=>'M3 15c3-5 15-5 18 0l-3 5H6zM12 11V8M12 8c-1-3-4-3-5 0M12 8c1-3 4-3 5 0M12 4v.1',
+'snow'=>'M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9.500 3.500L12 6l2.500-2.500M9.500 20.500L12 18l2.500 2.500M4 10.500l3.500-1-1-3.500M20 13.500l-3.500 1 1 3.500M20 10.500l-3.500-1 1-3.500M4 13.500l3.500 1-1 3.500',
+'lane'=>'M5 20L8 4M19 20L16 4M9.500 15l1-3h3l1 3v2.500h-5zM12 4v2',
+'blind'=>'M4 18V9l2-5h5l2 5v9zM4 10h9M17 8c1.500 2 1.500 6 0 8M20 6c2.500 4 2.500 8 0 12',
+'psensor'=>'M4 19V5h5a4 4 0 0 1 0 8H4M16 9c1.500 2 1.500 4 0 6M19.500 6c3 4 3 8 0 12',
+'ssoff'=>'M12 4a8 8 0 1 1-7 4M5 3v5h5M9.500 15V9h2.500a1.800 1.800 0 0 1 0 3.600H9.500M12.500 12.600L14.500 15',
+'speed'=>'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 13a1 1 0 1 0 .1 0M20 3v3M18.500 4.500h3',
+'cruise'=>'M4 18a9 9 0 1 1 16 0M12 14l-3-5M12 13a1 1 0 1 0 .1 0M17 3l4 1-1.500 3.500',
+'rfog'=>'M15 5c10 0 10 14 0 14-3-4-3-10 0-14zM10 7H3M10 12H2M10 17H3M6.500 4c-2 3 2 5 0 8s2 5 0 8',
+'ffog'=>'M9 5C-1 5-1 19 9 19c3-4 3-10 0-14zM14 7l7 2M14 12l7 2M14 17l7 2M17.500 4c-2 3 2 5 0 8s2 5 0 8',
+'rheat'=>'M3 6h18v12H3zM8 16c-2-3 2-4 0-8M12.500 16c-2-3 2-4 0-8M17 16c-2-3 2-4 0-8',
+'fheat'=>'M2 8c6-4 14-4 20 0l-3 10H5zM9 15.500c-2-3 2-4 0-7M12.500 15.500c-2-3 2-4 0-7M16 15.500c-2-3 2-4 0-7',
+'pos'=>'M9 7C3 7 3 17 9 17c1.500-3 1.500-7 0-10zM15 7c6 0 6 10 0 10-1.500-3-1.500-7 0-10M2 5l1.500 1.500M1 12h1.500M2 19l1.500-1.500M22 5l-1.500 1.500M23 12h-1.500M22 19l-1.500-1.500',
+'abeam'=>'M10 5c-10 0-10 14 0 14 3-4 3-10 0-14zM15 6h6M15 10h6M15 14h6M15 18h6M5.500 15l2-6 2 6M6.200 13h2.600',
+'foot'=>'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 8h3l.5 5 2.500 1.500V16h-6z',
+'hill'=>'M2 8l20 11H2zM8 7l1-3h5l3 2 1 4',
+'plug'=>'M8 3v5M14 3v5M5 8h12v3a6 6 0 0 1-12 0zM11 17v2c0 3 7 3 8 0'];
 function icon(string $n, int $z = 24): string {
   if ($n === 'abs') return "<svg width=\"$z\" height=\"$z\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><text x=\"12\" y=\"15\" font-size=\"7.5\" font-weight=\"800\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">ABS</text></svg>";
+  if (str_starts_with($n, 'T:')) { $t = substr($n, 2); $f = [3 => 7.8, 4 => 6.6, 5 => 5.6][strlen($t)]; return "<svg width=\"$z\" height=\"$z\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"5\" width=\"21\" height=\"14\" rx=\"3\"/><text x=\"12\" y=\"" . (12 + $f * .36) . "\" font-size=\"$f\" font-weight=\"800\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">$t</text></svg>"; }
   return "<svg width=\"$z\" height=\"$z\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"" . ICONS[$n] . '"/></svg>';
 }
 function badge(string $lv): string { return '<em class="' . LEVEL[$lv][0] . '">' . LEVEL[$lv][1] . '</em>'; }
@@ -56,9 +100,10 @@ function v_codes(): void {
   page('Xəta kodları', 'Xəta kodları', count(codes()) . ' kod. Cihazın verdiyi kodu yaz və ya qrupdan seç.', $b . '<p class="mut" style="margin-top:16px">Burada bütün markalar üçün ümumi kodlar var. P1 ilə başlayan və bəzi B, C, U kodlarının mənası markadan asılıdır.</p></div>', 1, searchbox());
 }
 function v_lamps(): void {
+  $all = lamps(); uasort($all, fn($a, $b) => strpos('rygi', $a['level']) <=> strpos('rygi', $b['level']));
   $b = '<div class="w c">'; foreach (['red' => 'Qırmızı: dayan və bax', 'amber' => 'Sarı: yoxlat', 'green' => 'Yaşıl və mavi: məlumat'] as $c => $t) {
-    $b .= "<h2>$t</h2><div class=\"g\">"; foreach (lamps() as $x) if ($x['color'] === $c || ($c === 'green' && $x['color'] === 'blue')) $b .= "<a class=\"l {$x['color']}\" href=\"{$x['url']}\">" . icon($x['icon'], 34) . '<span>' . h($x['title']) . '</span></a>'; $b .= '</div>'; }
-  page('Panel lampaları', 'Hansı lampa yanır?', 'Rənginə görə tap, üstünə bas.', $b . '<p class="mut" style="margin-top:16px">İşarələr maşından maşına bir az fərqlənə bilər.</p></div>', 2);
+    $b .= "<h2>$t</h2><div class=\"g\">"; foreach ($all as $x) if ($x['color'] === $c || ($c === 'green' && $x['color'] === 'blue')) $b .= "<a class=\"l {$x['color']}\" href=\"{$x['url']}\">" . icon($x['icon'], 34) . '<span>' . h(str_replace(' (hibrid, elektromobil)', '', $x['title'])) . '</span></a>'; $b .= '</div>'; }
+  page('Panel lampaları', 'Hansı lampa yanır?', count($all) . ' lampa. Rənginə görə tap, üstünə bas.', $b . '<p class="mut" style="margin-top:16px">İşarənin şəkli və rəngi maşından maşına fərqlənə bilər. Tapmasan, axtarışda sözlə yaz.</p></div>', 2, searchbox());
 }
 function v_symptoms(): void { page('Maşının əlamətləri', 'Maşın özünü necə aparır?', 'Uyğun gələn əlaməti seç.', '<div class="w c">' . implode('', array_map('item', symptoms())) . '</div>', 3); }
 function v_search(string $s): void {
