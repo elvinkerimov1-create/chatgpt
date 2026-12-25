@@ -27,6 +27,7 @@ function install(): void {
     "visits (day DATE, visitor CHAR(32), PRIMARY KEY (day, visitor))",
     "misses (term VARCHAR(60) PRIMARY KEY, n INT)",
     "limits (day DATE, who CHAR(32), n INT, PRIMARY KEY (day, who))",
+    "cache (k CHAR(40) PRIMARY KEY, v TEXT, day DATE)",
     "settings (k VARCHAR(40) PRIMARY KEY, v TEXT)",
   ] as $t) db()->exec("CREATE TABLE IF NOT EXISTS $t");
 }

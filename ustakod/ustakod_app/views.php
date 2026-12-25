@@ -114,7 +114,7 @@ function detail(array $x, int $nav): void {
   page($code ? "{$x['id']}" . ($B ? ' ' . $B['name'] : '') . ": {$x['title']}" : $x['title'], $code ? $x['id'] : $x['title'], $code ? $x['title'] . ($B ? ' (' . $B['name'] . ')' : '') : '', $b, $nav, '', $x['text']);
 }
 function v_home(): void {
-  $b = '<div class="w c">'; foreach ([['/kod', 'code', 'Xəta kodu', 'Diaqnostika cihazının verdiyi kod'], ['/lampa', 'lamp', 'Panel lampası', 'Yanan lampanı şəkildən tap'], ['/elamet', 'sym', 'Əlamət', 'Titrəyir, qızır, səs gəlir'], ['/vin', 'vin', 'VIN kod', 'Marka, il və mühərriki öyrən'], ['/masinim', 'car', 'Mənim maşınım', 'Yağ, sığorta, texniki baxış']] as [$u, $i, $t, $s]) $b .= "<a class=\"big\" href=\"$u\"><span class=\"ic\">" . icon($i, 28) . "</span><span><b>$t</b><small>$s</small></span></a>";
+  $b = '<div class="w c">'; foreach ([['/kod', 'code', 'Xəta kodu', 'Diaqnostika cihazının verdiyi kod'], ['/lampa', 'lamp', 'Panel lampası', 'Yanan lampanı şəkildən tap'], ['/elamet', 'sym', 'Əlamət', 'Titrəyir, qızır, səs gəlir'], ['/vin', 'vin', 'VIN kod', 'Marka, mühərrik və zavod qüsurları'], ['/masinim', 'car', 'Mənim maşınım', 'Yağ, sığorta, texniki baxış']] as [$u, $i, $t, $s]) $b .= "<a class=\"big\" href=\"$u\"><span class=\"ic\">" . icon($i, 28) . "</span><span><b>$t</b><small>$s</small></span></a>";
   $b .= '<h2>Tez-tez rast gəlinən kodlar</h2><div class="chips">'; foreach (['P0420', 'P0300', 'P0171', 'P0128', 'P0442', 'P0455'] as $c) $b .= "<a href=\"/kod/$c\">$c</a>";
   page('Maşının xəta kodu və panel lampaları', 'Maşında nə baş verir?', 'Kodu və ya problemi yaz, sadə dildə izah edək.', $b . '</div><a class="q" href="/lampa"><b>Qırmızı lampa yanır?</b><br>Təhlükəsiz yerdə dayan, sonra lampanı burada tap.</a></div>', 0, searchbox());
 }
@@ -145,22 +145,42 @@ function v_symptoms(): void {
 function v_vin(?string $raw = null): void {
   $v = vin_clean((string)$raw); $err = $raw === null ? null : vin_error($v);
   $form = '<form method="post" action="/vin"><label for="vin">VIN kod</label><input id="vin" name="vin" value="' . ($raw !== null ? h(mb_substr($v, 0, 30)) : '') . '" maxlength="30" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 simvol">' . ($err ? '<p class="err" role="alert">' . h($err) . '</p>' : '') . '<button class="btn k">Yoxla</button></form>';
-  $priv = '<p class="mut" style="margin-top:14px">VIN-i bazamızda saxlamırıq. Yalnız məlumatı tapmaq üçün ABŞ-ın rəsmi VIN bazasına (NHTSA) göndəririk.</p>';
+  $priv = '<p class="mut" style="margin-top:14px">VIN-i bazamızda saxlamırıq. Yalnız məlumatı tapmaq üçün ABŞ-ın rəsmi VIN bazasına (NHTSA) göndəririk. Məlumat ən çox ABŞ bazarı maşınları üçün çıxır.</p>';
   if ($raw === null || $err) {
     if ($err) http_response_code(422);
-    page('VIN kod yoxlama', 'VIN kodu yoxla', 'Maşının markasını, ilini və mühərrikini öyrən.', '<div class="w c">' . $form . $priv . '<h2>VIN haradadır?</h2><ul><li>Texpasportda</li><li>Ön şüşənin aşağı küncündə, sürücü tərəfdə</li><li>Sürücü qapısının dirəyindəki etiketdə</li></ul><h2>Nə çıxmır?</h2><p>Qəza tarixçəsi, yürüş, sahibi və cərimələr. Bu məlumat VIN-in özündə yoxdur.</p></div>'); return;
+    page('VIN kod yoxlama', 'VIN kodu yoxla', 'Maşının markasını, mühərrikini, zavod qüsurlarını və geri çağırışlarını öyrən.', '<div class="w c">' . $form . $priv . '<h2>VIN haradadır?</h2><ul><li>Texpasportda</li><li>Ön şüşənin aşağı küncündə, sürücü tərəfdə</li><li>Sürücü qapısının dirəyindəki etiketdə</li></ul><h2>Nə çıxmır?</h2><p>Qəza tarixçəsi, yürüş, sahibi və cərimələr. Bu məlumat VIN-in özündə yoxdur.</p></div>'); return;
   }
   $api = vin_fetch($v); $i = vin_info($v, $api, (int)date('Y') + 1); $b = '<div class="w c">';
   if ($i['warn']) $b .= '<div class="q sp"><b>VIN-i bir də yoxla.</b> Yoxlama rəqəmi uyğun gəlmir, bir simvol səhv yazıla bilər.</div>';
   if (!$i['rows']) $b .= '<div class="q sp">Bu VIN haqqında məlumat tapılmadı. Simvolları texpasportla tutuşdur.</div>';
   foreach ($i['rows'] as $k => $x) $b .= '<div class="s"><span>' . $k . '</span><b>' . h($x) . '</b></div>';
+  if ($api && $i['known']) foreach (array_combine(['Daha çox texniki məlumat', 'Airbag və təhlükəsizlik sistemləri'], vin_more($api)) as $t => $rows) if ($rows) {
+    $b .= "<details><summary><span><b>$t</b></span></summary>"; foreach ($rows as $k => $x) $b .= '<div class="s"><span>' . $k . '</span><b class="rt">' . h($x) . '</b></div>'; $b .= '</details>';
+  }
   if ($api === null) $b .= '<p class="mut" style="margin-top:14px">Rəsmi baza indi cavab vermir, yalnız VIN-in özündən oxunanlar göstərilir. Bir azdan yenidən yoxla.</p>';
   elseif (!$i['known']) $b .= '<p class="mut" style="margin-top:14px">Rəsmi baza əsasən ABŞ bazarı üçün buraxılan maşınları tanıyır, buna görə bu maşın haqqında az məlumat var. Qalanını texpasportdan bax.</p>';
+  if ($api && $i['known'] && $i['sure']) $b .= vin_past(vin_history((string)$api['Make'], $i['model'], $i['year']), "{$i['make']} {$i['model']} {$i['year']}");
   if ($i['make']) {
     $b .= $i['slug'] ? '<a class="btn k" href="/marka/' . $i['slug'] . '">' . h(brands()[$i['slug']]['name']) . ' xəta kodları</a>' : '<p class="mut" style="margin-top:14px">Bu marka üçün ayrıca kod siyahısı hələ yoxdur. P0 ilə başlayan kodlar bütün markalarda eynidir.</p><a class="btn k" href="/kod">Ümumi xəta kodları</a>';
     $b .= '<a class="btn" href="/masinim?' . h(http_build_query(['marka' => $i['make'], 'model' => $i['known'] ? $i['model'] : '', 'il' => $i['sure'] ? $i['year'] : ''])) . '">Maşınım kimi yadda saxla</a>';
   }
   page('VIN nəticəsi', trim($i['make'] . ' ' . ($i['known'] ? $i['model'] : '')) ?: 'VIN nəticəsi', $v, $b . '<h2>Başqa VIN</h2>' . str_replace('value="' . h($v) . '"', 'value=""', $form) . $priv . '</div>');
+}
+function vin_past(array $x, string $name): string {
+  $b = '<h2>İstehsalçının geri çağırışları</h2>';
+  if ($x['r'] === null) $b .= '<p class="mut">Geri çağırış bazası indi cavab vermir. Bir azdan yenidən yoxla.</p>';
+  elseif (!$x['r']) $b .= '<p>' . h($name) . ' üçün siyahıda heç nə tapılmadı. Bu, çağırışın olmadığını tam təsdiqləmir.</p>';
+  else {
+    $b .= '<p>Zavod qüsuru tapılıb və istehsalçı pulsuz düzəltməyi öz üzərinə götürüb. Siyahı <b>' . h($name) . '</b> üçündür, sənin maşınına aid olmaya və ya artıq düzəldilmiş ola bilər.</p>';
+    foreach ($x['r'] as $r) $b .= '<div class="s"><span><b>' . $r['t'] . '</b><small>' . $r['d'] . '</small>' . ($r['stop'] ? '<small class="err">İstehsalçı təmirə qədər sürməməyi tələb edib. Dərhal yoxlat.</small>' : '') . ($r['out'] ? '<small class="err">Yanğın riski: təmirə qədər evdən və qarajdan kənarda saxla.</small>' : '') . '<small class="mut">' . h(implode(', ', $r['n'])) . '</small></span></div>';
+    $b .= '<p class="mut" style="margin-top:14px">Rəsmi servisə VIN-i və kampaniya nömrəsini de. ABŞ bazarı maşınını <a href="https://www.nhtsa.gov/recalls" rel="noopener noreferrer">NHTSA saytında VIN ilə</a> də yoxlamaq olar (ingiliscə).</p>';
+  }
+  if (($x['c']['n'] ?? 0) >= 10) {
+    $b .= '<h2>Sürücülər nədən şikayət edib?</h2><p>ABŞ-da ' . h($name) . ' haqqında ' . num($x['c']['n']) . ' şikayət yazılıb. Ən çox bunlardan:</p>';
+    foreach ($x['c']['top'] as $t => $n) $b .= '<div class="s"><span>' . $t . '</span><b>' . num($n) . '</b></div>';
+    $b .= '<p class="mut" style="margin-top:14px">Bunlar sürücülərin yoxlanmamış yazılarıdır. Bir şikayət bir neçə hissəyə aid ola bilər, çox satılan modeldə say da çox olur.</p>';
+  }
+  return $b;
 }
 function v_car_vin(?array $c): void { // VIN nəticəsindən gələn marka, model və illə doldurulmuş forma
   $g = fn($k) => is_string($_GET[$k] ?? null) ? mb_substr(trim(mb_scrub($_GET[$k])), 0, 40) : '';

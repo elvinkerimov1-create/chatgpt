@@ -47,3 +47,5 @@ nav a{padding:10px 0 12px;font-size:13px;text-align:center;color:#5c5f68;text-de
 details{border-bottom:1px solid #e3e4e8}summary{display:flex;gap:10px;align-items:center;padding:14px 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary span{flex:1}summary i{font-style:normal;color:#5c5f68;font-size:15px}summary:after{content:"";width:9px;height:9px;border:solid #17181c;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}details .s:last-child{border:0}
 .inf{background:#3d4350}
 .s small{display:block;font-weight:400}
+.s .rt{flex:1.4;text-align:right}
+.s small.err{font-weight:600}
