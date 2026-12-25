@@ -8,7 +8,7 @@ const turn = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360
 /* Siyahı telefonda da saxlanılır ki, internet kəsiləndə işləsin */
 let cams = [], fresh = false;
 const read = d => { cams = (d || []).map(([id, la, lo, dir, lim, ok]) => ({ id, la: la / 1e5, lo: lo / 1e5, dir, lim, ok })); const n = cams.filter(c => c.ok).length, my = cams.length - n;
-  $('[data-count]').textContent = (n ? `Siyahıda ${n} təsdiqlənmiş kamera var.` : 'Hələ təsdiqlənmiş kamera yoxdur, ilk qeydi sən et.') + (my ? ` Təsdiq gözləyən qeydlərin: ${my}.` : ''); };
+  $('[data-count]').textContent = (n ? `Siyahıda ${n} kamera var.` : 'Hələ kamera yoxdur, ilk qeydi sən et.') + (my ? ` Təsdiq gözləyən qeydlərin: ${my}.` : ''); };
 const load = async () => { try { const d = await fetch('/api/kamera').then(r => r.ok ? r.json() : Promise.reject()); store('cams', d); read(d); fresh = true; } catch { if (!fresh) { read(store('cams')); $('[data-count]').textContent += ' İnternet yoxdur, son siyahı işləyir.'; } } };
 const flush = async () => { let l; while ((l = store('camq') || []).length) { try { await send(l[0]); } catch (e) { if (typeof e !== 'number' || e === 429 || e >= 500) return; } store('camq', (store('camq') || []).slice(1)); } };
 flush().then(load); addEventListener('online', () => flush().then(load));
@@ -33,7 +33,7 @@ const move = p => {
   $('[data-speed]').textContent = Math.round(spd);
   let next = null; const range = spd > 90 ? 900 : 500;
   if (head !== null) for (const c of cams) {
-    const v = vec(now, c); if (v.m > 3000) { seen.delete(c.id); continue; } if (turn(head, c.dir) > 45) continue;
+    const v = vec(now, c); if (v.m > 3000) { seen.delete(c.id); continue; } if (c.dir >= 0 && turn(head, c.dir) > 45) continue;
     const off = turn(head, v.to);
     if (seen.has(c.id) && off > 90 && v.m > 30) { if (seen.get(c.id) === 1) { seen.set(c.id, 2); passed = c; $('[data-no]').hidden = false; setTimeout(() => { if (passed === c) { passed = null; $('[data-no]').hidden = true; } }, 40000); } continue; }
     if (seen.get(c.id) !== 2 && off <= 40 && v.m <= 2000 && (!next || v.m < next.m)) next = { c, m: v.m };

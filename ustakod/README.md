@@ -30,4 +30,5 @@ Maşının xəta kodları, panel lampaları və əlamətləri üçün Azərbayca
 
 - `/surus` səhifəsi kamera siyahısını bütöv yükləyir, məsafəni telefonda hesablayır. Sürücünün yeri serverə getmir.
 - Kameranı sürücülər əlavə edir. Son 7 səsdə fərq `CAM_MIN` olanda hamıya görünür. 150 m içində və eyni istiqamətdə olan qeydlər birləşir.
+- `cron.php kamera` ayda bir OpenStreetMap-dən (ODbL) yeniləyir. Mənbə linki `/surus`-da qalmalıdır. Birtərəfli yolda istiqamət yoldan götürülür, qalanında -1 (hər iki tərəf).
 - Başqa saytın bazası sahibinin yazılı icazəsi olmadan əlavə edilmir.

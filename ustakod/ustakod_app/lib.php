@@ -41,6 +41,8 @@ function install(): void {
   }
   // owner: ikinci və sonrakı maşınlar birinciyə bağlıdır; token, Telegram, push və şəhər birincidədir
   foreach (['owner' => 'INT NULL', 'city' => 'VARCHAR(20) NULL', 'pub' => 'CHAR(16) NULL'] as $k => $t) try { q("SELECT $k FROM cars LIMIT 1"); } catch (PDOException) { db()->exec("ALTER TABLE cars ADD COLUMN $k $t"); }
+  // osm: OpenStreetMap-dəki nömrə, sürücünün qeydində boşdur; lim: OpenStreetMap-dəki hədd
+  foreach (['osm' => 'BIGINT NULL', 'lim' => 'INT NULL'] as $k => $t) try { q("SELECT $k FROM cams LIMIT 1"); } catch (PDOException) { db()->exec("ALTER TABLE cams ADD COLUMN $k $t"); }
   $x = 'ƏəIıİiŞşĞğÖöÜüÇç'; setting('herf', $x);
   if (q('SELECT v FROM settings WHERE k=?', ['herf'])->fetchColumn() !== $x) throw new RuntimeException('Baza Azərbaycan hərflərini saxlamır');
 }
