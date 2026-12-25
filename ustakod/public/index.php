@@ -19,10 +19,17 @@ if ($post && $p === '/api/telegram') {
   if (!cfg('telegram_secret') || !hash_equals((string)cfg('telegram_secret'), $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? '')) out([], 403);
   tg_update(json_decode((string)file_get_contents('php://input'), true) ?: []); out(['ok' => true]);
 }
+$setup = preg_match('~^/qosul/([0-9a-f]{40})$~', $p, $m) && hash_equals((string)setting('setup_key'), hash('sha256', $m[1]));
+if ($setup) { header('Cache-Control: no-store'); header('Referrer-Policy: same-origin'); if (!$secure) { v_msg(403, 'HTTPS gözlənilir', 'Tokenin təhlükəsizliyi üçün bu səhifə yalnız https:// ilə açılır.'); exit; } }
 if ($post) {
   $o = $_SERVER['HTTP_ORIGIN'] ?? ''; if ($o !== '' && parse_url($o, PHP_URL_HOST) !== strtok($_SERVER['HTTP_HOST'], ':')) out(['error' => 'origin'], 403);
   if (!allow()) { if (str_starts_with($p, '/api/')) out(['error' => 'limit'], 429); v_msg(429, 'Çox sorğu', 'Bu gün üçün limit dolub, sabah yenidən yoxla.'); exit; }
   $page = $s('page', 60);
+  if ($setup) {
+    $t = $s('token', 100); if ($e = tg_connect($t)) { http_response_code(422); v_connect($e); exit; }
+    umask(077); if (file_put_contents(APP . '/TOKEN.txt', $t) === false) { setting('bot', ''); v_connect('Token yadda saxlanmadı, yenidən yoxla.'); exit; }
+    q('DELETE FROM settings WHERE k=?', ['setup_key']); v_msg(200, 'Bot qoşuldu', 'Hazırdır: @' . setting('bot')); exit;
+  }
   switch ($p) {
     case '/api/ses':
       if (!in_array($page, array_column(array_merge(codes(), lamps(), symptoms()), 'url'), true)) out([], 400);
@@ -50,6 +57,7 @@ if ($post) {
   }
   out([], 404);
 }
+if ($setup) { v_connect(); exit; }
 if ($p === '/api/mesaj') out(['text' => car()['last_msg'] ?? 'Maşının üçün xatırlatma var.']);
 if ($p === '/sitemap.xml') { header('Content-Type: application/xml'); echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach (array_merge(['/', '/kod', '/lampa', '/elamet', '/haqqinda'], array_column(array_merge(codes(), lamps(), symptoms()), 'url')) as $u) echo '<url><loc>', h(cfg('url') . $u), '</loc></url>'; echo '</urlset>'; exit; }
 if ($p === '/hesabat') {

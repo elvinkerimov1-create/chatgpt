@@ -96,6 +96,9 @@ function v_about(string $src, bool $ok): void {
   page('Haqqında', 'UstaKod haqqında', 'Maşın problemlərini sadə Azərbaycan dilində izah edirik.', $b . '</div>');
 }
 function v_msg(int $st, string $t, string $m): void { http_response_code($st); page($t, $t, '', '<div class="w c"><div class="q">' . h($m) . '</div><a class="btn" href="/">Ana səhifə</a></div>'); }
+function v_connect(string $err = ''): void {
+  page('Botu qoş', 'Telegram botunu qoş', '@BotFather-in verdiyi tokeni yapışdır.', '<div class="w c"><form method="post"><label for="t-tok">Token</label><input id="t-tok" name="token" type="password" autocomplete="off" required maxlength="100">' . ($err ? '<p class="err" role="alert">' . h($err) . '</p>' : '') . '<button class="btn k">Qoş</button></form><p class="mut" style="margin-top:14px">Link birdəfəlikdir, bot qoşulandan sonra bağlanır.</p></div>');
+}
 function v_report(): void {
   $n = fn($s, $a = []) => (int)q($s, $a)->fetchColumn(); $m = date('Y-m-d', strtotime('-30 days')); $y = $n('SELECT COUNT(*) FROM votes WHERE yes=1'); $v = $n('SELECT COUNT(*) FROM votes');
   $b = '<div class="w c">'; foreach (['Son 30 gün, gündəlik ziyarətlərin cəmi' => $n('SELECT COUNT(*) FROM visits WHERE day>=?', [$m]), 'Bu gün' => $n('SELECT COUNT(*) FROM visits WHERE day=?', [date('Y-m-d')]), '“Kömək etdi” cavabı' => $v ? round(100 * $y / $v) . "% hə ($v səs)" : 'səs yoxdur', 'Maşın əlavə edən' => $n('SELECT COUNT(*) FROM cars'), 'Telegram qoşan' => $n('SELECT COUNT(*) FROM cars WHERE chat_id IS NOT NULL'), 'Brauzer bildirişi açan' => $n('SELECT COUNT(DISTINCT car_id) FROM push')] as $t => $x) $b .= "<div class=\"s\"><span>$t</span><b>$x</b></div>";

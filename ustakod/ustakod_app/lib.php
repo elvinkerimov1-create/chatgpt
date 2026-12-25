@@ -113,9 +113,18 @@ function http_post(string $url, string $body, array $head): array {
   curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $head, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS]);
   $r = curl_exec($c); return [(int)curl_getinfo($c, CURLINFO_RESPONSE_CODE), (string)$r];
 }
-function tg(string $method, array $p = []): ?array {
-  if (!cfg('telegram_token')) return null;
-  [, $r] = http_post('https://api.telegram.org/bot' . cfg('telegram_token') . "/$method", json_encode($p ?: new stdClass), ['Content-Type: application/json']);
+function tg_token(): string { static $f; return (string)(cfg('telegram_token') ?: ($f ??= trim((string)@file_get_contents(APP . '/TOKEN.txt')))); }
+/** Tokeni yoxlayır, webhook-u qurur, botun adını yadda saxlayır. Uğurda null, yoxsa səhv mətni qaytarır. */
+function tg_connect(string $token): ?string {
+  if (!preg_match('/^\d{6,}:[A-Za-z0-9_-]{30,}$/', $token)) return 'Token düzgün görünmür. @BotFather-in verdiyi sətri tam kopyala.';
+  $me = tg('getMe', [], $token); if (!($me['ok'] ?? false)) return 'Telegram bu tokeni qəbul etmədi.';
+  $w = tg('setWebhook', ['url' => cfg('url') . '/api/telegram', 'secret_token' => cfg('telegram_secret'), 'allowed_updates' => ['message']], $token);
+  if (!($w['ok'] ?? false)) return 'Bot tapıldı, amma sayta qoşulmadı. Bir azdan yenidən yoxla.';
+  setting('bot', $me['result']['username']); return null;
+}
+function tg(string $method, array $p = [], string $token = ''): ?array {
+  $token = $token ?: tg_token(); if ($token === '') return null;
+  [, $r] = http_post("https://api.telegram.org/bot$token/$method", json_encode($p ?: new stdClass), ['Content-Type: application/json']);
   return json_decode($r, true);
 }
 function tg_update(array $u): void {
