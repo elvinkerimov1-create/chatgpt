@@ -76,7 +76,9 @@ const need = () => window.L ? Promise.resolve() : new Promise((ok, no) => { cons
 let map, dot, marks = new Map(), hot = null;
 const open = c => { // nöqtənin pəncərəsi
   const d = el('div'), b = el('button', 'btn', 'Burada kamera yoxdur'); let sure = false; b.type = 'button';
-  d.append(el('b', '', c.lim ? `Hədd ${c.lim} km/saat` : 'Hədd bilinmir'), el('div', '', c.dir < 0 ? 'Hər iki istiqamət' : `${WAY[Math.round(c.dir / 45) % 8]} gedənlər üçün`)); if (!c.ok) d.append(el('div', 'mut', 'Sənin qeydin, təsdiq gözləyir')); d.append(b);
+  d.append(el('b', '', c.lim ? `Hədd ${c.lim} km/saat` : 'Hədd bilinmir'), el('div', '', c.dir < 0 ? 'Hər iki istiqamət' : `${WAY[Math.round(c.dir / 45) % 8]} gedənlər üçün`)); if (!c.ok) d.append(el('div', 'mut', 'Sənin qeydin, təsdiq gözləyir'));
+  const f = el('button', 'btn', c.lim ? 'Hədd səhvdir' : 'Həddi yaz'); f.type = 'button'; f.onclick = () => { const w = el('div', 'chips sw'); for (const l of [30, 40, 50, 60, 70, 80, 90, 100, 110, 120]) { const x = el('button', '', l); x.type = 'button'; x.onclick = async () => { try { await send({ id: c.id, lim: l }); map.closePopup(); $('[data-mapst]').textContent = `Hədd ${l} yazıldı, təşəkkür edirik!`; load(); } catch { x.textContent = 'Alınmadı'; } }; w.append(x); } f.hidden = b.hidden = true; d.append(el('p', 'mut', 'Nişandakı rəqəmi seç:'), w); const top = d.closest('.leaflet-popup').getBoundingClientRect().top - $('#map').getBoundingClientRect().top - 10; if (top < 0) map.panBy([0, top]); }; // düymə silinsə, Leaflet pəncərəni bağlayır
+  d.append(f, b);
   b.onclick = async () => { if (!sure) { sure = true; b.textContent = 'Əminsən? Yenidən bas'; return; } b.disabled = true; try { await send({ id: c.id, yox: 1 }); map.closePopup(); $('[data-mapst]').textContent = 'Qeyd olundu, bu kamera səndə daha görünməyəcək.'; load(); } catch { b.disabled = false; b.textContent = 'Alınmadı, yenidən bas'; } };
   return d;
 };

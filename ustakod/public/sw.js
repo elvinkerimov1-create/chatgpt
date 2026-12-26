@@ -1,5 +1,5 @@
 // İnternetsiz rejim: ümumi səhifələr saxlanılır, şəxsi səhifələr (maşın, xərc, VIN) heç vaxt saxlanılmır
-const C = 'ustakod-4', PAGES = /^\/($|yolda$|surus$|park$|offline$|haqqinda$|(kod|lampa|elamet|marka)(\/|$))/, FILES = /\.(css|js|png|json)$/;
+const C = 'ustakod-5', PAGES = /^\/($|yolda$|surus$|park$|offline$|haqqinda$|(kod|lampa|elamet|marka)(\/|$))/, FILES = /\.(css|js|png|json)$/;
 const save = async (req, res) => { if (res.ok && !/no-store/.test(res.headers.get('Cache-Control') || '')) { const c = await caches.open(C); await c.put(req, res.clone()); const k = await c.keys(); if (k.length > 300) await c.delete(k[60]); } return res; };
 self.addEventListener('install', e => e.waitUntil((async () => {
   const urls = await (await fetch('/offline.json')).json();

@@ -20,7 +20,8 @@ function cams(string $me): array {
     // OpenStreetMap kamerası dərhal görünür, 3 "yox" səsi gizlədir; "yox" deyən özü daha görmür
     $ok = $c['osm'] ? $sum > -CAM_MIN : $sum >= CAM_MIN; if ($mine && !$mine['yes'] || !$ok && !$mine) continue;
     ksort($lim); $top = $lim ? array_search(max($lim), $lim, true) : null; // bərabər olsa, aşağı hədd
-    $o[] = [(int)$c['id'], (int)$c['lat'], (int)$c['lon'], (int)$c['dir'], $c['osm'] && $c['lim'] && ($lim[$top] ?? 0) < CAM_MIN ? (int)$c['lim'] : $top, $ok ? 1 : 0];
+    if ($c['osm'] && ($lim[$top] ?? 0) < CAM_MIN) $top = $c['lim'] ? (int)$c['lim'] : null; if ($mine && $mine['lim']) $top = (int)$mine['lim']; // öz yazdığı hədd özündə dərhal işləyir
+    $o[] = [(int)$c['id'], (int)$c['lat'], (int)$c['lon'], (int)$c['dir'], $top, $ok ? 1 : 0];
   }
   return $o;
 }
@@ -37,12 +38,15 @@ function cam_add(string $la, string $lo, string $dir, string $me): ?int {
   if (!$id) { q('INSERT INTO cams (lat,lon,dir,day) VALUES (?,?,?,?)', [$la, $lo, $dir, date('Y-m-d')]); $id = (int)db()->lastInsertId(); }
   cam_vote($id, $me, 1); return $id;
 }
-function cam_lim(int $id, string $me, int $lim): bool { return $me !== '' && in_array($lim, CAM_LIM, true) && q('UPDATE cam_votes SET lim=? WHERE cam_id=? AND voter=? AND yes=1', [$lim, $id, $me])->rowCount() > 0; }
+function cam_lim(int $id, string $me, int $lim): bool {
+  if ($me === '' || !in_array($lim, CAM_LIM, true) || !in_array($id, array_column(cams($me), 0), true)) return false;
+  if (!q('SELECT 1 FROM cam_votes WHERE cam_id=? AND voter=? AND yes=1', [$id, $me])->fetchColumn()) cam_vote($id, $me, 1); q('UPDATE cam_votes SET lim=? WHERE cam_id=? AND voter=? AND yes=1', [$lim, $id, $me]); return true;
+}
 
 /* ---------- OpenStreetMap (ODbL) ---------- */
 const OSM_Q = '[out:json][timeout:40];area["ISO3166-1"="AZ"][admin_level=2]->.a;node(area.a)[highway=speed_camera]->.c;rel(area.a)[type=enforcement][enforcement=maxspeed]->.r;.r out body;node(r.r:"device")->.d;(.c;.d;)->.e;.e out body;way(around.e:30)[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)(_link)?$"];out tags geom;';
-/** Kameraya ən yaxın yolun hərəkət istiqaməti; ikitərəfli və ya qeyri-müəyyən yolda -1 */
-function osm_dir(array $n, array $ways): int {
+/** Kameranın dayandığı yol(lar): [[məsafə, istiqamət, birtərəflidir, xidməti yoldur, hədd|null], …] */
+function osm_near(array $n, array $ways): array {
   $a = []; $k = cos(deg2rad($n['lat'])) * 111195;
   foreach ($ways as $w) {
     $best = [1e9, 0]; $g = $w['geometry'] ?? [];
@@ -51,18 +55,25 @@ function osm_dir(array $n, array $ways): int {
       $l = $dx * $dx + $dy * $dy; $t = $l ? max(0, min(1, -($ax * $dx + $ay * $dy) / $l)) : 0; $m = hypot($ax + $t * $dx, $ay + $t * $dy); if ($m < $best[0]) $best = [$m, (int)round(rad2deg(atan2($dx, $dy)) + 360) % 360];
     }
     if ($best[0] > 30) continue; $o = $w['tags']['oneway'] ?? (($w['tags']['highway'] ?? '') === 'motorway' ? 'yes' : ''); $h = $w['tags']['highway'] ?? '';
-    $a[] = [$best[0], $o === '-1' ? ($best[1] + 180) % 360 : $best[1], in_array($o, ['yes', '1', 'true', '-1'], true), in_array($h, ['service', 'living_street'], true)];
+    $a[] = [$best[0], $o === '-1' ? ($best[1] + 180) % 360 : $best[1], in_array($o, ['yes', '1', 'true', '-1'], true), in_array($h, ['service', 'living_street'], true), $w['tags']['maxspeed'] ?? null];
   }
-  if (array_filter($a, fn($x) => !$x[3])) $a = array_filter($a, fn($x) => !$x[3]); if (!$a) return -1;
-  $min = min(array_column($a, 0)); $a = array_values(array_filter($a, fn($x) => $x[0] < $min + ($min < 1 ? 1 : 5))); // yolun üstündəki nöqtə dəqiqdir, kənardakı üçün 5 m ehtiyat
-  foreach ($a as $x) if (!$x[2] || cam_turn($x[1], $a[0][1]) > 45) return -1; return $a[0][1];
+  if (array_filter($a, fn($x) => !$x[3])) $a = array_filter($a, fn($x) => !$x[3]); if (!$a) return [];
+  $min = min(array_column($a, 0)); return array_values(array_filter($a, fn($x) => $x[0] < $min + ($min < 1 ? 1 : 5))); // yolun üstündəki nöqtə dəqiqdir, kənardakı üçün 5 m ehtiyat
+}
+/** Yolun hərəkət istiqaməti; ikitərəfli və ya qeyri-müəyyən yolda -1 */
+function osm_dir(array $a): int {
+  if (!$a) return -1; foreach ($a as $x) if (!$x[2] || cam_turn($x[1], $a[0][1]) > 45) return -1; return $a[0][1];
+}
+/** Kameradakı hədlərin çoxu köhnədir, ona görə yalnız yolun öz həddi ilə eyni olanda etibar edirik */
+function osm_lim(string $l, array $a): ?int {
+  $r = array_unique(array_filter(array_column($a, 4))); return count($r) === 1 && reset($r) === $l && ctype_digit($l) && in_array((int)$l, CAM_LIM, true) ? (int)$l : null;
 }
 function osm_cams(string $json): ?array { // [osm nömrəsi, en, uzunluq, istiqamət, hədd|null]
   $d = json_decode($json, true); if (!is_array($d['elements'] ?? null) || isset($d['remark'])) return null; $n = $w = $rl = $o = [];
   foreach ($d['elements'] as $x) if ($x['type'] === 'node') $n[] = $x; elseif ($x['type'] === 'way') $w[] = $x; else foreach ($x['members'] ?? [] as $m) if ($m['role'] === 'device') $rl[$m['ref']] = $x['tags']['maxspeed'] ?? null;
   foreach ($n as $x) {
-    $l = $x['tags']['maxspeed'] ?? $rl[$x['id']] ?? ''; $l = ctype_digit((string)$l) && in_array((int)$l, CAM_LIM, true) ? (int)$l : null;
-    $c = [(int)$x['id'], (int)round($x['lat'] * 1e5), (int)round($x['lon'] * 1e5), osm_dir($x, $w), $l];
+    $a = osm_near($x, $w); $l = osm_lim((string)($x['tags']['maxspeed'] ?? $rl[$x['id']] ?? ''), $a);
+    $c = [(int)$x['id'], (int)round($x['lat'] * 1e5), (int)round($x['lon'] * 1e5), osm_dir($a), $l];
     foreach ($o as &$y) if (cam_m($y[1], $y[2], $c[1], $c[2]) <= 40 && ($y[3] < 0) === ($c[3] < 0) && cam_turn($y[3], $c[3]) <= 45) { if ($l && (!$y[4] || $l < $y[4])) $y[4] = $l; continue 2; } unset($y); $o[] = $c; // eyni yerdə iki qeyd: bir xəbərdarlıq
   }
   return $o;
@@ -118,5 +129,5 @@ function v_drive(): void {
   $chips = ''; foreach (CAM_LIM as $l) $chips .= "<button type=\"button\" data-lim=\"$l\">$l</button>";
   page('Sürüş: kamera xəbərdarlığı', 'Sürüş', 'Kameraya yaxınlaşanda səslə xəbər verir.', '<div class="w c" id="drive"><div class="chips sw" data-view><button type="button" data-v="speed" aria-pressed="true">Sürət</button><button type="button" data-v="map" aria-pressed="false">Xəritə</button></div><div data-map hidden><form data-find><label for="to">Hara gedirsən?</label><div class="to"><input id="to" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Gənclik Mall"><button class="btn k">Tap</button></div><div data-list role="status"></div></form><div id="map" role="region" aria-label="Kamera xəritəsi"></div><p class="mut" role="status" data-mapst></p><div data-route hidden><div class="q"><b data-sum></b><br><span data-dest></span></div><div class="row"><a class="btn" rel="noopener" data-waze href="#">Waze-də aç</a><button class="btn" type="button" data-clear>Yolu sil</button></div><details data-cams><summary><span><b>Yoldakı kameralar</b></span></summary><div></div></details><p class="mut">Vaxt tıxac nəzərə alınmadan hesablanır. Waze-ə keçəndə bizim xəbərdarlıq dayanır.</p></div><button class="btn" type="button" data-me>Yerimi göstər</button></div><div data-off><button class="btn sos" type="button" data-start>Başla</button><p class="mut" style="margin-top:8px" data-count>Kamera siyahısı yüklənir…</p><h2>Yola çıxmazdan əvvəl</h2><ul><li>Telefonu tutacağa qoy, səsi aç, enerjiyə qoş.</li><li>Səhifə açıq qalmalıdır. Başqa proqrama keçsən və ya ekran sönsə, xəbərdarlıq dayanır.</li><li>Düymələrə sürücü yox, sərnişin bassın.</li></ul></div>'
     . '<div data-on hidden><div class="spd"><b data-speed>0</b><span>km/saat</span></div><div class="cam" data-cam role="status">Yer axtarılır…</div><button class="btn k" type="button" data-add>Burada kamera var</button><div data-ask hidden><p style="margin-top:12px"><b>Nişanda hədd neçədir?</b> Bilmirsənsə, basma.</p><div class="chips sw">' . $chips . '</div></div><button class="btn" type="button" data-no hidden>Orada kamera yox idi</button><p class="mut" role="status" data-st style="margin-top:8px"></p><div class="row"><button class="btn" type="button" data-mute aria-pressed="false">Səsi bağla</button><button class="btn" type="button" data-stop>Bitir</button></div></div>'
-    . '<h2>Kameralar haradan gəlir?</h2><p>' . ($day ? 'Açıq xəritədən və sürücülərdən. Xəritədən gələnlər: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a>, ODbL lisenziyası, yenilənib: ' . date('d.m.Y', strtotime($day)) . '.</p><p>Sənin qeydin' : 'Sürücülərin özlərindən. Yeni yer') . ' əvvəl yalnız səndə xəbər verir, ' . CAM_MIN . ' nəfər eyni yeri qeyd edəndən sonra hamıda işləyir. Yalnız stasionar kameraları qeyd et.</p><div class="q"><b>Siyahı tam deyil.</b> Xəbərdarlıq gəlməməsi kamera olmaması demək deyil. Həmişə yol nişanına bax və həddi aşma.</div><p class="mut" style="margin-top:14px">Yerin telefonda hesablanır. Bizə yalnız “Burada kamera var” basanda həmin nöqtə, istiqamət və hədd gəlir, adın və marşrutun yox. Sürət GPS ilə ölçülür, spidometrdən bir az fərqlənə bilər.</p></div><script src="/surus.js?' . filemtime(PUB . '/surus.js') . '" defer></script>');
+    . '<h2>Kameralar haradan gəlir?</h2><p>' . ($day ? 'Açıq xəritədən və sürücülərdən. Xəritədən gələnlər: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a>, ODbL lisenziyası, yenilənib: ' . date('d.m.Y', strtotime($day)) . '.</p><p>Sənin qeydin' : 'Sürücülərin özlərindən. Yeni yer') . ' əvvəl yalnız səndə xəbər verir, ' . CAM_MIN . ' nəfər eyni yeri qeyd edəndən sonra hamıda işləyir. Yalnız stasionar kameraları qeyd et.</p><p>Sürət həddi yalnız xəritədəki iki qeyd eyni olanda yazılır, qalanlarında “hədd bilinmir”. Xəritədə kameraya basıb düzgün həddi yaza bilərsən: səndə dərhal, ' . CAM_MIN . ' nəfər eyni rəqəmi yazanda hamıda dəyişir.</p><div class="q"><b>Siyahı tam deyil.</b> Xəbərdarlıq gəlməməsi kamera olmaması demək deyil. Həmişə yol nişanına bax və həddi aşma.</div><p class="mut" style="margin-top:14px">Yerin telefonda hesablanır. Bizə yalnız “Burada kamera var” basanda həmin nöqtə, istiqamət və hədd gəlir, adın və marşrutun yox. Sürət GPS ilə ölçülür, spidometrdən bir az fərqlənə bilər.</p></div><script src="/surus.js?' . filemtime(PUB . '/surus.js') . '" defer></script>');
 }
