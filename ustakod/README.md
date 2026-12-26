@@ -33,3 +33,4 @@ Maşının xəta kodları, panel lampaları və əlamətləri üçün Azərbayca
 - `cron.php kamera` ayda bir OpenStreetMap-dən (ODbL) yeniləyir. Mənbə linki `/surus`-da qalmalıdır. Birtərəfli yolda istiqamət yoldan götürülür, qalanında -1 (hər iki tərəf).
 - Başqa saytın bazası sahibinin yazılı icazəsi olmadan əlavə edilmir.
 - Xəritə: Leaflet 1.9.4 (BSD-2, `public/leaflet.*`), yalnız "Xəritə" basanda yüklənir. Fon `tile.openstreetmap.org`-dandır: az istifadə üçündür, istifadəçi çoxalanda başqa xidmətə keçmək lazımdır. İnternetsiz üçün fon əvvəlcədən yüklənmir, qaydaları qadağan edir.
+- Yol: `route()` FOSSGIS OSRM (`routing.openstreetmap.de`), ünvan: `places()` Nominatim. Pulsuz, saytın cəmi saniyədə 1 sorğu (`calm_get`), yazdıqca avtomatik axtarış olmaz (https://operations.osmfoundation.org/policies/nominatim/). Yoldakı kameraları `surus.js`-də `onRoad()` sayır.

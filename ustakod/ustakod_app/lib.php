@@ -111,8 +111,8 @@ function search(string $s): array {
 
 /* ---------- Ziyarətçi, limit, maşın ---------- */
 function who(string $extra = ''): string { return substr(hash_hmac('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . $extra, (string)cfg('salt')), 0, 32); }
-function allow(int $max = 60): bool {
-  $a = [date('Y-m-d'), who()];
+function allow(int $max = 60, string $what = ''): bool { // $what: ayrıca sayğac
+  $a = [date('Y-m-d'), who($what)];
   q('INSERT IGNORE INTO limits (day,who,n) VALUES (?,?,0)', $a); q('UPDATE limits SET n=n+1 WHERE day=? AND who=?', $a);
   return (int)q('SELECT n FROM limits WHERE day=? AND who=?', $a)->fetchColumn() <= $max;
 }

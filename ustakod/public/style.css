@@ -71,3 +71,5 @@ label.l:has(:checked):after{content:"✓";position:absolute;top:4px;right:7px;co
 #map .leaflet-popup-content{font-size:15px;line-height:1.45}#map .leaflet-popup-content .btn{font-size:14px;padding:9px 10px;margin-top:10px}#map .leaflet-popup-content b{font-size:17px}
 #map .leaflet-control-attribution{font-size:11px}
 .drv header h1{display:none}.drv #map{height:36vh}.drv [data-v=map] .cam{padding:14px 12px}.drv [data-v=map] [data-me]{margin-top:8px;padding:9px}
+[data-find]{margin-bottom:12px}.to{display:flex;gap:8px}.to input{flex:1;min-width:0;margin:0}.to .btn{width:auto;margin:0;padding:0 20px}button.s{width:100%;background:none;border:0;border-bottom:1px solid #e3e5e8;font:inherit;color:inherit;text-align:left;cursor:pointer}button.s small{display:block}.drv [data-find],.drv [data-route]{display:none}[data-route]{margin-top:10px}#map .to-pt{background:#17181c;border:5px solid #ffd21f;border-radius:50%;box-shadow:0 0 0 2px #17181c}#map .leaflet-popup-content>.btn{margin-top:4px;white-space:nowrap}
+.to .btn{flex:none}

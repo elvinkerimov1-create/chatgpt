@@ -85,10 +85,38 @@ function osm_run(): string {
   return $s ? "cəmi $s[0], yeni $s[1], silinən $s[2]" : 'kamera şübhəli dərəcədə azdır, köhnə siyahı qalır: ' . count($r);
 }
 
+/* ---------- Yol və ünvan: OpenStreetMap əsaslı pulsuz xidmətlər, sorğu bizim serverdən gedir ---------- */
+/** Xidmətlərin qaydası: bütün saytdan saniyədə 1 sorğu. Növbə uzundursa, null */
+function calm_get(string $name, string $url): ?string {
+  $f = @fopen(sys_get_temp_dir() . '/uk-' . substr(hash('sha256', APP . $name), 0, 16), 'c+'); if (!$f) return null;
+  for ($i = 0; !flock($f, LOCK_EX | LOCK_NB); $i++) { if ($i > 30) return null; usleep(100000); }
+  $w = (float)stream_get_contents($f) + 1.1 - microtime(true); if ($w > 0) usleep((int)(min($w, 1.1) * 1e6));
+  $c = curl_init($url); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 9, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'car-route/1.0']);
+  ftruncate($f, 0); rewind($f); fwrite($f, (string)microtime(true)); fflush($f); flock($f, LOCK_UN); fclose($f); $r = curl_exec($c); return is_string($r) && $r !== '' ? $r : null;
+}
+function in_az(float $la, float $lo): bool { return $la > 38.3 && $la < 41.95 && $lo > 44.7 && $lo < 50.7; }
+function point(string $v): ?array { return preg_match('/^(\d{2}\.\d{1,6}),(\d{2}\.\d{1,6})$/', $v, $m) && in_az((float)$m[1], (float)$m[2]) ? [(float)$m[1], (float)$m[2]] : null; }
+/** ['g' => sıxılmış xətt, 'm' => metr, 's' => saniyə] və ya səbəb. Başlanğıc və son nöqtə heç yerdə saxlanılmır */
+function route(string $a, string $b, ?callable $get = null): array|string {
+  $a = point($a); $b = point($b); if (!$a || !$b) return 'yer';
+  $r = ($get ?? 'calm_get')('yol', sprintf('https://routing.openstreetmap.de/routed-car/route/v1/driving/%.5F,%.5F;%.5F,%.5F?overview=full&geometries=polyline&steps=false', $a[1], $a[0], $b[1], $b[0]));
+  $d = json_decode((string)$r, true); if (in_array($d['code'] ?? '', ['NoRoute', 'NoSegment'], true)) return 'yox'; $x = $d['routes'][0] ?? null;
+  return ($d['code'] ?? '') === 'Ok' && is_string($x['geometry'] ?? null) ? ['g' => $x['geometry'], 'm' => (int)round($x['distance']), 's' => (int)round($x['duration'])] : 'xidmət';
+}
+/** [[ad, ünvan, en, uzunluq], …]; nəticə 30 gün yadda qalır, kimin axtardığı yazılmır */
+function places(string $s, ?callable $get = null): ?array {
+  $s = preg_replace('/\s+/u', ' ', trim($s)); if (mb_strlen($s) < 3) return []; $key = substr(hash('sha256', 'yer|' . mb_strtolower(strtr($s, ['İ' => 'i', 'I' => 'ı']))), 0, 40);
+  if (($v = q('SELECT v FROM cache WHERE k=? AND day>?', [$key, date('Y-m-d', strtotime('-30 days'))])->fetchColumn()) !== false) return json_decode($v, true);
+  $d = json_decode((string)($get ?? 'calm_get')('yer', 'https://nominatim.openstreetmap.org/search?' . http_build_query(['q' => $s, 'format' => 'jsonv2', 'countrycodes' => 'az', 'limit' => 6, 'accept-language' => 'az'])), true); if (!is_array($d) || isset($d['error'])) return null;
+  $o = []; foreach ($d as $x) { $la = round((float)($x['lat'] ?? 0), 5); $lo = round((float)($x['lon'] ?? 0), 5); if (!in_az($la, $lo)) continue; $p = array_map('trim', explode(',', (string)($x['display_name'] ?? ''))); $n = ($x['name'] ?? '') ?: ($p[0] ?? ''); if ($p && $p[0] === $n) array_shift($p);
+    $p = array_values(array_filter($p, fn($y) => $y !== 'Azərbaycan' && !preg_match('/^\d{4}$/', $y))); $o[] = [mb_substr($n, 0, 80), mb_substr(implode(', ', array_slice($p, 0, 4)), 0, 120), $la, $lo]; }
+  q('DELETE FROM cache WHERE k=?', [$key]); q('INSERT IGNORE INTO cache (k,v,day) VALUES (?,?,?)', [$key, json_encode($o, JSON_UNESCAPED_UNICODE), date('Y-m-d')]); return $o;
+}
+
 function v_drive(): void {
   $day = setting('osm_day');
   $chips = ''; foreach (CAM_LIM as $l) $chips .= "<button type=\"button\" data-lim=\"$l\">$l</button>";
-  page('Sürüş: kamera xəbərdarlığı', 'Sürüş', 'Kameraya yaxınlaşanda səslə xəbər verir.', '<div class="w c" id="drive"><div class="chips sw" data-view><button type="button" data-v="speed" aria-pressed="true">Sürət</button><button type="button" data-v="map" aria-pressed="false">Xəritə</button></div><div data-map hidden><div id="map" role="region" aria-label="Kamera xəritəsi"></div><p class="mut" role="status" data-mapst></p><button class="btn" type="button" data-me>Yerimi göstər</button></div><div data-off><button class="btn sos" type="button" data-start>Başla</button><p class="mut" style="margin-top:8px" data-count>Kamera siyahısı yüklənir…</p><h2>Yola çıxmazdan əvvəl</h2><ul><li>Telefonu tutacağa qoy, səsi aç, enerjiyə qoş.</li><li>Səhifə açıq qalmalıdır. Başqa proqrama keçsən və ya ekran sönsə, xəbərdarlıq dayanır.</li><li>Düymələrə sürücü yox, sərnişin bassın.</li></ul></div>'
+  page('Sürüş: kamera xəbərdarlığı', 'Sürüş', 'Kameraya yaxınlaşanda səslə xəbər verir.', '<div class="w c" id="drive"><div class="chips sw" data-view><button type="button" data-v="speed" aria-pressed="true">Sürət</button><button type="button" data-v="map" aria-pressed="false">Xəritə</button></div><div data-map hidden><form data-find><label for="to">Hara gedirsən?</label><div class="to"><input id="to" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Gənclik Mall"><button class="btn k">Tap</button></div><div data-list role="status"></div></form><div id="map" role="region" aria-label="Kamera xəritəsi"></div><p class="mut" role="status" data-mapst></p><div data-route hidden><div class="q"><b data-sum></b><br><span data-dest></span></div><div class="row"><a class="btn" rel="noopener" data-waze href="#">Waze-də aç</a><button class="btn" type="button" data-clear>Yolu sil</button></div><details data-cams><summary><span><b>Yoldakı kameralar</b></span></summary><div></div></details><p class="mut">Vaxt tıxac nəzərə alınmadan hesablanır. Waze-ə keçəndə bizim xəbərdarlıq dayanır.</p></div><button class="btn" type="button" data-me>Yerimi göstər</button></div><div data-off><button class="btn sos" type="button" data-start>Başla</button><p class="mut" style="margin-top:8px" data-count>Kamera siyahısı yüklənir…</p><h2>Yola çıxmazdan əvvəl</h2><ul><li>Telefonu tutacağa qoy, səsi aç, enerjiyə qoş.</li><li>Səhifə açıq qalmalıdır. Başqa proqrama keçsən və ya ekran sönsə, xəbərdarlıq dayanır.</li><li>Düymələrə sürücü yox, sərnişin bassın.</li></ul></div>'
     . '<div data-on hidden><div class="spd"><b data-speed>0</b><span>km/saat</span></div><div class="cam" data-cam role="status">Yer axtarılır…</div><button class="btn k" type="button" data-add>Burada kamera var</button><div data-ask hidden><p style="margin-top:12px"><b>Nişanda hədd neçədir?</b> Bilmirsənsə, basma.</p><div class="chips sw">' . $chips . '</div></div><button class="btn" type="button" data-no hidden>Orada kamera yox idi</button><p class="mut" role="status" data-st style="margin-top:8px"></p><div class="row"><button class="btn" type="button" data-mute aria-pressed="false">Səsi bağla</button><button class="btn" type="button" data-stop>Bitir</button></div></div>'
     . '<h2>Kameralar haradan gəlir?</h2><p>' . ($day ? 'Açıq xəritədən və sürücülərdən. Xəritədən gələnlər: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a>, ODbL lisenziyası, yenilənib: ' . date('d.m.Y', strtotime($day)) . '.</p><p>Sənin qeydin' : 'Sürücülərin özlərindən. Yeni yer') . ' əvvəl yalnız səndə xəbər verir, ' . CAM_MIN . ' nəfər eyni yeri qeyd edəndən sonra hamıda işləyir. Yalnız stasionar kameraları qeyd et.</p><div class="q"><b>Siyahı tam deyil.</b> Xəbərdarlıq gəlməməsi kamera olmaması demək deyil. Həmişə yol nişanına bax və həddi aşma.</div><p class="mut" style="margin-top:14px">Yerin telefonda hesablanır. Bizə yalnız “Burada kamera var” basanda həmin nöqtə, istiqamət və hədd gəlir, adın və marşrutun yox. Sürət GPS ilə ölçülür, spidometrdən bir az fərqlənə bilər.</p></div><script src="/surus.js?' . filemtime(PUB . '/surus.js') . '" defer></script>');
 }

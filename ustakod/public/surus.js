@@ -47,13 +47,13 @@ const move = p => {
   else if (fast && Date.now() - warned > 5000) { warned = Date.now(); beep(4, 1200); }
 };
 const fail = e => { if (e.code === 1) { stop(); $('[data-count]').textContent = 'Yerə icazə verilməyib. Telefonun ayarlarında brauzerə icazə ver.'; } else $('[data-cam]').textContent = 'GPS siqnalı yoxdur, xəbərdarlıq işləmir.'; };
-const stop = () => { on = false; navigator.geolocation.clearWatch(watch); lock?.release?.().catch(() => {}); $('[data-off]').hidden = false; $('[data-on]').hidden = true; document.body.classList.remove('drv'); track(null, null); };
+const stop = () => { on = false; navigator.geolocation.clearWatch(watch); lock?.release?.().catch(() => {}); $('[data-off]').hidden = false; $('[data-on]').hidden = true; document.body.classList.remove('drv'); track(null, null); draw(); };
 setInterval(() => { if (on && seenAt && Date.now() - seenAt > 15000) { spd = 0; $('[data-speed]').textContent = '–'; $('[data-cam]').className = 'cam'; $('[data-cam]').textContent = 'GPS siqnalı yoxdur, xəbərdarlıq işləmir.'; } }, 3000);
 
 $('[data-start]').onclick = () => {
   if (!navigator.geolocation) { $('[data-count]').textContent = 'Bu brauzer yeri göstərə bilmir.'; return; }
   on = true; follow = true; last = null; head = null; spd = 0; seenAt = 0; seen.clear(); $('[data-off]').hidden = true; $('[data-on]').hidden = false; $('[data-cam]').textContent = 'Yer axtarılır…'; $('[data-cam]').className = 'cam'; document.body.classList.add('drv'); scrollTo(0, 0);
-  ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); beep(1, 880); say('Sürüş başladı', 'Sürüş başladı'); awake(); load();
+  ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); draw(); beep(1, 880); say('Sürüş başladı', 'Sürüş başladı'); awake(); load();
   watch = navigator.geolocation.watchPosition(move, fail, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 };
 $('[data-stop]').onclick = stop;
@@ -88,7 +88,7 @@ const pin = c => { // eyni dirəkdə iki tərəfin kamerası üst-üstə düşm�
 const heap = (g, z) => L.marker([g.la / g.n, g.lo / g.n], { title: `${g.n} kamera`, icon: L.divIcon({ className: 'hp', iconSize: [42, 42], html: `<span>${g.n}</span>` }) }).on('click', () => map.setView([g.la / g.n, g.lo / g.n], Math.min(z + 2, 15)));
 const paint = () => {
   const z = map.getZoom(), area = map.getBounds().pad(.3), want = new Map(), grid = new Map();
-  for (const c of cams) { if (z >= 14) { if (area.contains([c.la, c.lo])) want.set(`c${c.id}:${c.lim}:${c.ok}`, () => pin(c)); continue; }
+  for (const c of road && !on ? road.cams : cams) { if (z >= 14) { if (area.contains([c.la, c.lo])) want.set(`c${c.id}:${c.lim}:${c.ok}`, () => pin(c)); continue; }
     const p = map.project([c.la, c.lo], z), k = `${Math.floor(p.x / 64)}:${Math.floor(p.y / 64)}`, g = grid.get(k) || { n: 0, la: 0, lo: 0, c }; g.n++; g.la += c.la; g.lo += c.lo; grid.set(k, g); }
   const done = []; // bir-birinə toxunan qruplar birləşir
   for (const [k, g] of [...grid].sort((a, b) => b[1].n - a[1].n)) { const p = map.project([g.la / g.n, g.lo / g.n], z), t = done.find(d => d.p.distanceTo(p) < 46); if (t) { t.g.n += g.n; t.g.la += g.la; t.g.lo += g.lo; grid.delete(k); } else done.push({ p, g }); }
@@ -97,6 +97,47 @@ const paint = () => {
   for (const [k, f] of want) if (!marks.has(k)) marks.set(k, f().addTo(map));
 };
 const here = p => { if (!dot) dot = L.circleMarker([p.la, p.lo], { radius: 9, color: '#fff', weight: 3, fillColor: '#1668dc', fillOpacity: 1, interactive: false }).addTo(map); else dot.setLatLng([p.la, p.lo]); };
+
+/* ---------- Yol ---------- */
+let road = null, busy = 0;
+const unpack = s => { const o = []; let i = 0, a = 0, b = 0; const n = () => { let r = 0, k = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << k; k += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; }; while (i < s.length) { a += n(); b += n(); o.push([a / 1e5, b / 1e5]); } return o; };
+/* Yolun üstündəki kameralar: xəttə yaxın və istiqaməti uyğun olanlar, yol boyu sıra ilə */
+const onRoad = (line, cams) => {
+  const near = new Map(); let sum = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], k = Math.cos(a[0] * rad) * 111195, dx = (b[1] - a[1]) * k, dy = (b[0] - a[0]) * 111195, len = Math.hypot(dx, dy); if (!len) continue; const h = (Math.atan2(dx, dy) / rad + 360) % 360;
+    for (const c of cams) {
+      const x = (c.lo - a[1]) * k, y = (c.la - a[0]) * 111195; if (Math.abs(x) > len + 40 || Math.abs(y) > len + 40) continue; if (c.dir >= 0 && turn(h, c.dir) > 45) continue;
+      const t = Math.max(0, Math.min(1, (x * dx + y * dy) / len / len)), m = Math.hypot(x - t * dx, y - t * dy); if (m > (c.dir < 0 ? 15 : 25)) continue; // istiqaməti bilinməyəndə qonşu yol sayılmasın
+      const o = near.get(c); if (!o || m < o.m - .5) near.set(c, { c, m, at: sum + t * len });
+    }
+    sum += len;
+  }
+  return [...near.values()].sort((a, b) => a.at - b.at);
+};
+const km = m => m < 950 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(m < 1e4 ? 1 : 0).replace('.', ',')} km`;
+const mins = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} dəqiqə` : `${Math.floor(m / 60)} saat${m % 60 ? ` ${m % 60} dəqiqə` : ''}`; };
+const listCams = () => {
+  const l = onRoad(road.line, cams), d = (road.cams = l.map(x => x.c), $('[data-cams] div')); $('[data-sum]').textContent = `${km(road.m)} · təxminən ${mins(road.s)} · ${l.length ? `${l.length} kamera` : 'məlum kamera yoxdur'}`;
+  $('[data-cams]').hidden = !l.length; d.replaceChildren(...l.map(({ c, at }) => { const b = el('button', 's'), x = el('span'); b.type = 'button'; x.append(el('b', '', `${km(at)} sonra`), el('small', 'mut', c.lim ? `hədd ${c.lim}` : 'hədd bilinmir')); b.append(x); b.onclick = () => { follow = false; map.setView([c.la, c.lo], 16); $('#map').scrollIntoView({ block: 'center' }); }; return b; }));
+};
+const wipe = () => { road?.layer.remove(); road = null; busy++; $('[data-route]').hidden = true; paint(); };
+const spot = () => on && last && Date.now() - seenAt < 10000 ? Promise.resolve(last) : new Promise((ok, no) => { if (!navigator.geolocation) return no('Bu brauzer yeri göstərə bilmir.'); navigator.geolocation.getCurrentPosition(p => ok({ la: p.coords.latitude, lo: p.coords.longitude }), e => no(e.code === 1 ? 'Yol üçün yerinə icazə lazımdır. Telefonun ayarlarında brauzerə icazə ver.' : 'Yerin tapılmadı, yenidən yoxla.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 }); });
+const ask = async (u, d) => { let x; try { x = await fetch(u, { method: 'POST', body: new URLSearchParams(d) }); } catch { throw 'İnternet yoxdur, yenidən yoxla.'; } if (x.ok) return x.json(); throw x.status === 429 ? 'Bu gün üçün limit dolub, sabah yenidən yoxla.' : x.status === 400 ? 'Başlanğıc və son nöqtə Azərbaycanda olmalıdır.' : x.status === 404 ? 'Bura maşın yolu tapılmadı.' : 'Xidmət cavab vermir, bir azdan yenidən yoxla.'; };
+const go = async (to, name) => {
+  const st = $('[data-mapst]'), id = ++busy; $('[data-list]').replaceChildren(); st.textContent = 'Yol çəkilir…';
+  try {
+    const f = await spot(), p = g => `${g.la.toFixed(5)},${g.lo.toFixed(5)}`, d = await ask('/api/yol', { a: p(f), b: p(to) }); if (id !== busy) return; wipe();
+    const line = unpack(d.g), way = L.polyline(line, { color: '#1668dc', weight: 6, opacity: .75, interactive: false }), end = L.marker([to.la, to.lo], { interactive: false, icon: L.divIcon({ className: 'to-pt', iconSize: [22, 22] }) });
+    road = { line, m: d.m, s: d.s, layer: L.layerGroup([way, end]).addTo(map) }; here(f); $('[data-dest]').textContent = name; $('[data-waze]').href = `https://waze.com/ul?ll=${p(to)}&navigate=yes`; $('[data-route]').hidden = false; st.textContent = ''; draw(); follow = false; map.fitBounds(way.getBounds(), { padding: [30, 30] }); if (on) follow = true;
+  } catch (e) { if (id === busy) st.textContent = typeof e === 'string' ? e : 'Yol çəkilmədi, yenidən yoxla.'; }
+};
+$('[data-clear]').onclick = () => { wipe(); $('#to').value = ''; };
+$('[data-find]').onsubmit = async e => {
+  e.preventDefault(); const l = $('[data-list]'), v = $('#to').value.trim(); $('#to').blur(); if (v.length < 3) { l.replaceChildren(el('p', 'mut', 'Ən azı 3 hərf yaz.')); return; } if (!map) return; l.replaceChildren(el('p', 'mut', 'Axtarılır…'));
+  try { const r = await ask('/api/yer', { q: v }); l.replaceChildren(...(r.length ? r.map(([n, a, la, lo]) => { const b = el('button', 's'), x = el('span'); b.type = 'button'; x.append(el('b', '', n), el('small', 'mut', a)); b.append(x); b.onclick = () => go({ la, lo }, n); return b; }) : [el('p', 'mut', 'Tapılmadı. Başqa cür yaz və ya xəritədə yeri basıb saxla.')])); } catch (e) { l.replaceChildren(el('p', 'mut', typeof e === 'string' ? e : 'Alınmadı, yenidən yoxla.')); }
+};
+
 const start = () => {
   let far = null; try { far = JSON.parse(sessionStorage.getItem('xerite')); } catch {}
   map = L.map('map', { center: far?.c || [40.4, 49.87], zoom: far?.z || 11, minZoom: 6, maxZoom: 18, maxBounds: [[37, 43], [43, 52.5]] });
@@ -104,7 +145,8 @@ const start = () => {
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '<a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a>' })
     .on('tileerror', () => { $('[data-mapst]').textContent = 'Xəritənin fonu yüklənmir, kameralar yenə görünür.'; }).on('tileload', () => { if (/fonu/.test($('[data-mapst]').textContent)) $('[data-mapst]').textContent = ''; }).addTo(map);
   map.on('moveend', () => { paint(); const c = map.getCenter(); try { sessionStorage.setItem('xerite', JSON.stringify({ c: [c.lat, c.lng], z: map.getZoom() })); } catch {} }).on('dragstart', () => { follow = false; });
-  draw = paint; paint();
+  draw = () => { if (road) listCams(); paint(); }; paint();
+  map.on('contextmenu', e => { const b = el('button', 'btn', 'Bura yol çək'); b.type = 'button'; const g = { la: e.latlng.lat, lo: e.latlng.lng }; b.onclick = () => { map.closePopup(); go(g, 'Xəritədə seçdiyin yer'); }; L.popup().setLatLng(e.latlng).setContent(b).openOn(map); });
   new ResizeObserver(() => map.invalidateSize()).observe($('#map'));
   track = (p, id) => {
     if (id !== hot) { for (const [k, m] of marks) { const i = k[0] === 'c' ? parseInt(k.slice(1)) : 0; if (i) m.getElement()?.classList.toggle('hot', i === id); } hot = id; }

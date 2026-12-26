@@ -26,7 +26,7 @@ $setup = preg_match('~^/qosul/([0-9a-f]{40})$~', $p, $m) && hash_equals((string)
 if ($setup) { header('Cache-Control: no-store'); header('Referrer-Policy: same-origin'); if (!$secure) { v_msg(403, 'HTTPS gözlənilir', 'Tokenin təhlükəsizliyi üçün bu səhifə yalnız https:// ilə açılır.'); exit; } }
 if ($post) {
   $o = $_SERVER['HTTP_ORIGIN'] ?? ''; if ($o !== '' && parse_url($o, PHP_URL_HOST) !== strtok($_SERVER['HTTP_HOST'], ':')) out(['error' => 'origin'], 403);
-  if (!allow()) { if (str_starts_with($p, '/api/')) out(['error' => 'limit'], 429); v_msg(429, 'Çox sorğu', 'Bu gün üçün limit dolub, sabah yenidən yoxla.'); exit; }
+  if (!($p === '/api/yol' || $p === '/api/yer' ? allow(150, 'yol') : allow())) { if (str_starts_with($p, '/api/')) out(['error' => 'limit'], 429); v_msg(429, 'Çox sorğu', 'Bu gün üçün limit dolub, sabah yenidən yoxla.'); exit; }
   $page = $s('page', 60);
   if ($setup) {
     $t = $s('token', 100); if ($e = tg_connect($t)) { http_response_code(422); v_connect($e); exit; }
@@ -41,6 +41,8 @@ if ($post) {
       $c = me(); $e = $s('endpoint', 1001); if (!$c || !push_ok($e)) out(['error' => 'uyğun deyil'], 400);
       q('DELETE FROM push WHERE hash=?', [hash('sha256', $e)]); q('INSERT INTO push (hash,car_id,endpoint) VALUES (?,?,?)', [hash('sha256', $e), $c['id'], $e]);
       q('UPDATE cars SET last_msg=? WHERE id=?', ['Bildirişlər açıqdır. Vaxt yaxınlaşanda buradan xəbər verəcəyik.', $c['id']]); out(['ok' => push_send((int)$c['id'])]);
+    case '/api/yol': $r = route($s('a', 24), $s('b', 24)); is_array($r) ? out($r) : out(['error' => $r], $r === 'yer' ? 400 : ($r === 'yox' ? 404 : 503));
+    case '/api/yer': $r = places($s('q', 80)); $r === null ? out(['error' => 'xidmət'], 503) : out($r);
     case '/api/kamera': $u = cam_me(true, $secure); $id = (int)$s('id', 9);
       if (!$id) ($id = cam_add($s('la', 12), $s('lo', 12), $s('dir', 6), $u)) ? out(['id' => $id]) : out(['error' => 'yer'], 400);
       if (!q('SELECT 1 FROM cams WHERE id=?', [$id])->fetchColumn()) out(['error' => 'yoxdur'], 404);
